@@ -2043,6 +2043,10 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 11px;
         }
+        .daily-section .section-heading { margin-bottom: 6px; gap: 4px; }
+        .daily-section .section-heading h3 { font-size: 13px; line-height: 1.2; margin: 0; }
+        .daily-section .section-kicker { font-size: 9px; line-height: 1.1; }
+        .daily-section .section-heading > span { font-size: 10px; }
         .daily-metric {
           position: relative;
           min-width: 0;
