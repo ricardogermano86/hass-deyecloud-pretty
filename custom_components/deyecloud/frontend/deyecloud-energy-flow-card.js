@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.7.1";
+const CARD_VERSION = "2.7.2";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
@@ -849,6 +849,24 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
       batteryDischargeToday: stateNumber(entities.batteryDischargeToday?.stateObj),
     };
 
+    // Infer direction only when measured power and the energy balance agree.
+    const rawBattery = Math.abs(values.battery ?? 0);
+    const rawGrid = stateNumber(entities.gridNet?.stateObj);
+    const gridKnown = [entities.gridImport, entities.gridExport].every(e => stateNumber(e?.stateObj) !== null);
+    const gridConsistent = gridKnown && (rawGrid === null || Math.abs(Math.abs(rawGrid) - Math.abs(values.gridImport - values.gridExport)) <= Math.max(50, Math.abs(rawGrid)*0.15));
+    let batteryDirectionUnknown = false;
+    if (values.batteryCharge <= 5 && values.batteryDischarge <= 5 && rawBattery > 5) {
+      const surplus = values.solar + values.gridImport - values.load - values.gridExport;
+      const tolerance = Math.max(50, rawBattery * 0.15);
+      const measured = [entities.solar, entities.load].every(e => stateNumber(e?.stateObj) !== null);
+      // A small unsigned grid reading cannot materially change a strong balance.
+      const smallGrid = rawGrid !== null && Math.abs(rawGrid) <= Math.min(50, rawBattery * 0.05);
+      if (measured && (gridConsistent || smallGrid) && Math.abs(surplus) > tolerance && Math.abs(Math.abs(surplus) - rawBattery) <= tolerance) {
+        if (surplus > 0) values.batteryCharge = rawBattery;
+        else values.batteryDischarge = rawBattery;
+      } else batteryDirectionUnknown = true;
+    }
+
     const allCurrentEntities = [
       entities.solar,
       entities.load,
@@ -856,6 +874,8 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
       entities.gridImport,
       entities.batteryCharge,
       entities.batteryDischarge,
+      entities.battery,
+      entities.gridNet,
       entities.soc,
     ];
     const latestDate = this._latestEntityDate(allCurrentEntities);
@@ -873,7 +893,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
     const batteryChargeActive = values.batteryCharge > threshold;
     const batteryDischargeActive = values.batteryDischarge > threshold;
 
-    let batteryStatus = t.idle;
+    let batteryStatus = batteryDirectionUnknown ? (t.unknown || "Unknown") : t.idle;
     if (batteryChargeActive) batteryStatus = t.charging;
     if (batteryDischargeActive) batteryStatus = t.discharging;
 
@@ -909,6 +929,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
       config: this._config,
       values,
       statusText,
+      batteryDirectionUnknown,
       language,
       latest: latestDate?.toISOString(),
       controls: Object.values(controlDevices).flatMap((device) =>
