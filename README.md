@@ -262,3 +262,8 @@ metric: all
 ```
 
 For individual badges set `metric` to `solar`, `battery`, `grid`, or `home`. Optional `station_id` selects a station. Grid power is positive for import and negative for export. No extra API calls are made. Existing cards remain available.
+
+
+### Battery direction fallback (2.7.2)
+
+When dedicated charge/discharge readings are inactive but battery power is significant, the energy flow card estimates direction from measured solar, home and grid power only when the balance agrees within tolerance. Ambiguous readings display Unknown. No additional API calls or inverter commands are used.
