@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.7.3";
+const CARD_VERSION = "2.7.4";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
@@ -2835,12 +2835,12 @@ class DeyeCloudSummaryCard extends DeyeCloudEnergyFlowCard {
     const read = key => station ? stateNumber(this._findEntity(key, station)?.stateObj) : null;
     const imported = read("grid_import_power");
     const exported = read("grid_export_power");
-    const grid = imported === null && exported === null ? null : (imported ?? 0) - (exported ?? 0);
+    const grid = (imported ?? 0) > 5 ? imported : (exported ?? 0) > 5 ? exported : Math.abs(read("grid_net_power") ?? 0);
     const soc = read("battery_soc");
     const items = [
       ["Solar","mdi:solar-power","#ffb31a",formatPower(read("solar_power"),locale)],
       ["Battery","mdi:battery","#20b486",soc === null ? "—" : Math.round(soc)+"%"],
-      ["Grid (positive import, negative export)","mdi:transmission-tower","#4d82f3",formatPower(grid,locale)],
+      ["Utility grid","mdi:transmission-tower","#4d82f3",formatPower(grid,locale)],
       ["Home","mdi:home","#f06665",formatPower(read("load_power"),locale)]
     ];
     this.shadowRoot.innerHTML = `<style>
@@ -2860,12 +2860,12 @@ class DeyeCloudSummaryBadge extends DeyeCloudSummaryCard {
     const locale = STRINGS[this._language()].locale;
     const read = key => station ? stateNumber(this._findEntity(key, station)?.stateObj) : null;
     const imported = read("grid_import_power"), exported = read("grid_export_power");
-    const grid = imported === null && exported === null ? null : (imported ?? 0) - (exported ?? 0);
+    const grid = (imported ?? 0) > 5 ? imported : (exported ?? 0) > 5 ? exported : Math.abs(read("grid_net_power") ?? 0);
     const soc = read("battery_soc");
     const items = [
       ["solar","Solar","mdi:solar-power","#ffb31a",formatPower(read("solar_power"),locale)],
       ["battery","Battery","mdi:battery","#20b486",soc === null ? "—" : Math.round(soc)+"%"],
-      ["grid","Grid (positive import, negative export)","mdi:transmission-tower","#4d82f3",formatPower(grid,locale)],
+      ["grid","Utility grid","mdi:transmission-tower","#4d82f3",formatPower(grid,locale)],
       ["home","Home","mdi:home","#f06665",formatPower(read("load_power"),locale)]
     ];
     const metric = this._config.metric || "all";
