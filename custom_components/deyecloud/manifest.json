@@ -1,6 +1,6 @@
 {
   "domain": "deyecloud",
-  "name": "Deye Cloud Home Assistant Integration",
+  "name": "DeyeCloud Pretty",
   "version": "2.7.4",
   "documentation": "https://github.com/heavenknows1978/hass-deyecloud",
   "dependencies": [
