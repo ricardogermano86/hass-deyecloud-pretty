@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.6.1";
+const CARD_VERSION = "2.7.0";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
@@ -861,7 +861,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
     const latestDate = this._latestEntityDate(allCurrentEntities);
     const ageMs = latestDate ? Date.now() - latestDate.getTime() : Number.POSITIVE_INFINITY;
     const currentAvailable = allCurrentEntities.some((item) => stateNumber(item?.stateObj) !== null);
-    const isLive = currentAvailable && ageMs <= 3 * 60 * 1000;
+    const isLive = currentAvailable && ageMs <= (Number(this._config.stale_minutes) > 0 ? Number(this._config.stale_minutes) : 3) * 60 * 1000;
     const statusText = !currentAvailable ? t.unavailable : isLive ? t.live : t.delayed;
     const statusClass = !currentAvailable ? "offline" : isLive ? "online" : "delayed";
 
@@ -945,7 +945,16 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
     const showStation = this._config.show_station_id !== false;
     const showLive = this._config.show_live_status !== false;
     const showUpdated = this._config.show_last_updated !== false;
-    const compact = this._config.compact_mode === true;
+    const layout = ["standard", "compact", "minimal"].includes(this._config.layout) ? this._config.layout : (this._config.compact_mode === true ? "compact" : "standard");
+    const compact = layout === "compact";
+    const capacity = Number(this._config.battery_capacity_kwh);
+    const reserve = clamp(Number(this._config.minimum_soc ?? 20), 0, 100);
+    const usable = values.soc !== null && capacity > 0 ? capacity * Math.max(0, values.soc - reserve) / 100 : null;
+    const hours = usable !== null && batteryDischargeActive ? usable * 1000 / values.batteryDischarge : null;
+    const chargeHours = usable !== null && batteryChargeActive ? capacity * Math.max(0, 100 - values.soc) * 10 / values.batteryCharge : null;
+    const duration = h => h === null ? "—" : Math.floor(h) + "h " + Math.floor(h % 1 * 60) + "m";
+    const gridLimit = Number(this._config.grid_limit_kw);
+    const gridPercent = gridLimit > 0 ? values.gridImport / (gridLimit * 10) : 0;
     const animationClass = this._config.animation === false ? "no-animation" : "";
     const node = ({ className, title, status, value, icon, entityId, badge }) => `
       <button class="flow-node ${className}" data-entity="${escapeHtml(entityId || "")}" ${entityId ? "" : "disabled"}>
@@ -967,10 +976,12 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
       ["discharge", t.dischargeToday, values.batteryDischargeToday, entities.batteryDischargeToday?.entityId],
     ];
 
+    const order = Array.isArray(this._config.daily_tiles) ? this._config.daily_tiles : typeof this._config.daily_tiles === "string" ? this._config.daily_tiles.split(",").map(x => x.trim()) : null;
+    const visibleDaily = order ? [...new Set(order)].map(k => dailyCards.find(c => c[0] === k)).filter(Boolean) : dailyCards;
     const controlsHtml = this._controlsSection(stationId, t, locale);
     this.shadowRoot.innerHTML = `
       ${this._styles()}
-      <ha-card class="energy-card ${animationClass} ${compact ? "compact-mode" : ""}">
+      <ha-card class="energy-card ${animationClass} ${compact ? "compact-mode" : ""} ${layout === "minimal" ? "minimal-mode" : ""}">
         ${showTitle || showStation || showLive || showUpdated ? `
         <header class="card-header custom-header ${showTitle || showStation || showLive ? "" : "timestamp-only"}">
           ${showTitle ? `<div class="brand-mark">${iconSolar()}</div>` : ""}
@@ -1061,6 +1072,8 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
           </div>
         </section>
 
+        ${this._config.show_battery_autonomy === true && capacity > 0 ? `<section class="extra-metrics"><b>Battery estimate</b><span>Usable: ${escapeHtml(formatEnergy(usable, locale))}</span><span>${batteryChargeActive ? "Until full: " + duration(chargeHours) : "Until reserve: " + duration(hours)}</span></section>` : ""}
+        ${gridLimit > 0 ? `<section class="extra-metrics"><b>Grid import limit</b><span>${escapeHtml(formatPower(values.gridImport, locale))} / ${escapeHtml(formatPower(gridLimit * 1000, locale))}</span><span class="${gridPercent >= 100 ? "limit-warning" : ""}">${Math.round(gridPercent)}%</span></section>` : ""}
         ${this._config.show_efficiency === false ? "" : `
           <section class="performance-section">
             <div class="efficiency-strip">
@@ -1090,7 +1103,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
               <span>${escapeHtml(t.entityDetails)}</span>
             </div>
             <div class="daily-grid">
-              ${dailyCards.map(([kind, label, value, entityId]) => `
+              ${visibleDaily.map(([kind, label, value, entityId]) => `
                 <button class="daily-metric ${kind}" data-entity="${escapeHtml(entityId || "")}" ${entityId ? "" : "disabled"}>
                   <span class="daily-icon">${this._miniIcon(kind)}</span>
                   <span class="daily-copy">
@@ -1589,13 +1602,13 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         :host {
           display: block;
           container-type: inline-size;
-          --deye-solar: #ffb31a;
+          --deye-solar: ${/^#[0-9a-f]{6}$/i.test(this._config.solar_color || "") ? this._config.solar_color : "#ffb31a"};
           --deye-solar-soft: rgba(255, 179, 26, 0.18);
-          --deye-battery: #20b486;
+          --deye-battery: ${/^#[0-9a-f]{6}$/i.test(this._config.battery_color || "") ? this._config.battery_color : "#20b486"};
           --deye-battery-soft: rgba(32, 180, 134, 0.17);
-          --deye-grid: #4d82f3;
+          --deye-grid: ${/^#[0-9a-f]{6}$/i.test(this._config.grid_color || "") ? this._config.grid_color : "#4d82f3"};
           --deye-grid-soft: rgba(77, 130, 243, 0.17);
-          --deye-load: #f06665;
+          --deye-load: ${/^#[0-9a-f]{6}$/i.test(this._config.load_color || "") ? this._config.load_color : "#f06665"};
           --deye-load-soft: rgba(240, 102, 101, 0.16);
           --deye-inverter: var(--primary-color, #4d82f3);
           --deye-text: var(--primary-text-color, #20242c);
@@ -1603,6 +1616,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
           --deye-card: var(--ha-card-background, var(--card-background-color, #fff));
           --deye-surface: color-mix(in srgb, var(--deye-card) 92%, var(--primary-color, #4d82f3) 8%);
           --deye-border: color-mix(in srgb, var(--deye-muted) 21%, transparent);
+          --deye-font-scale: ${clamp(Number(this._config.font_scale) || 1, 0.8, 1.3)};
           color: var(--deye-text);
         }
 
@@ -1695,6 +1709,12 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .custom-header.timestamp-only { padding: 5px 12px 0; }
         .compact-mode .custom-header { padding: 6px 10px 2px; gap: 6px; }
         .compact-mode .brand-mark { width: 30px; height: 30px; padding: 4px; }
+        .extra-metrics { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:10px 14px; font-size:12px; }
+        .limit-warning { color:var(--deye-load); font-weight:bold; }
+        .minimal-mode .diagram-stage { aspect-ratio:auto; min-height:0; max-height:none; }
+        .minimal-mode .diagram-grid { position:relative; inset:auto; display:flex; flex-wrap:wrap; padding:8px; gap:6px; }
+        .minimal-mode .flow-node { flex:1 1 85px; min-height:0; width:auto; padding:8px; }
+        .minimal-mode .flow-svg, .minimal-mode .flow-label, .minimal-mode .ambient, .minimal-mode .inverter-node { display:none; }
         .compact-mode .diagram-stage { min-height: 300px; margin-top: 2px; }
         .updated-at span, .updated-at strong { display: block; }
         .updated-at .update-age { display: inline; }
@@ -1829,7 +1849,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .node-icon svg { width: 100%; height: 100%; overflow: visible; }
         .node-copy { min-width: 0; display: flex; flex-direction: column; }
         .node-title { color: var(--deye-muted); font-size: clamp(10px, 1.2cqw, 12px); line-height: 1.15; }
-        .node-copy strong { color: var(--deye-text); font-size: clamp(16px, 1.9cqw, 26px); line-height: 1.25; white-space: nowrap; }
+        .node-copy strong { color: var(--deye-text); font-size: calc(clamp(16px, 1.9cqw, 26px) * var(--deye-font-scale)); line-height: 1.25; white-space: nowrap; }
         .node-status { color: currentColor; font-size: clamp(10px, 1.1cqw, 12px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .node-badge {
           position: absolute;
@@ -2023,6 +2043,10 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 11px;
         }
+        .daily-section .section-heading { margin-bottom: 6px; gap: 4px; }
+        .daily-section .section-heading h3 { font-size: 13px; line-height: 1.2; margin: 0; }
+        .daily-section .section-kicker { font-size: 9px; line-height: 1.1; }
+        .daily-section .section-heading > span { font-size: 10px; }
         .daily-metric {
           position: relative;
           min-width: 0;
@@ -2196,7 +2220,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
             overflow: hidden;
             text-overflow: ellipsis;
           }
-          .node-copy strong { font-size: clamp(13px, 3.4cqw, 16px); }
+          .node-copy strong { font-size: calc(clamp(13px, 3.4cqw, 16px) * var(--deye-font-scale)); }
           .node-status { max-width: 100%; font-size: 10px; }
           .node-badge { right: 6px; top: 6px; }
           /* The nodes already show these values; in narrow cards the
@@ -2751,7 +2775,9 @@ class DeyeCloudEnergyFlowCardEditor extends HTMLElement {
         ${this._switch("show_station_id", "Show station ID", this._config.show_station_id !== false)}
         ${this._switch("show_live_status", "Show live status", this._config.show_live_status !== false)}
         ${this._switch("show_last_updated", "Show last updated", this._config.show_last_updated !== false)}
-        ${this._switch("compact_mode", "Compact mode", this._config.compact_mode === true)}
+        <label>Layout<select id="layout">${["standard","compact","minimal"].map(v => `<option value="${v}" ${(this._config.layout || (this._config.compact_mode ? "compact" : "standard")) === v ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+        ${this._switch("show_battery_autonomy", "Show battery autonomy", this._config.show_battery_autonomy === true)}
+        ${[["battery_capacity_kwh","Battery capacity (kWh)"],["minimum_soc","Minimum SOC (%)"],["grid_limit_kw","Grid import limit (kW)"],["stale_minutes","Stale threshold (minutes)"],["font_scale","Font scale (0.8–1.3)"],["solar_color","Solar color (#RRGGBB)"],["battery_color","Battery color (#RRGGBB)"],["grid_color","Grid color (#RRGGBB)"],["load_color","Home color (#RRGGBB)"],["daily_tiles","Daily tiles (comma-separated: sun,home,import,export,charge,discharge)"]].map(([key,label]) => `<label>${label}<input type="text" id="${key}" value="${escapeHtml(this._config[key] ?? "")}"></label>`).join("")}
         ${this._switch("show_daily", t.editorDaily, this._config.show_daily !== false)}
         ${this._switch("show_efficiency", t.editorEfficiency, this._config.show_efficiency !== false)}
         ${this._switch("animation", t.editorAnimation, this._config.animation !== false)}
@@ -2765,7 +2791,8 @@ class DeyeCloudEnergyFlowCardEditor extends HTMLElement {
     this.shadowRoot.getElementById("title")?.addEventListener("change", (event) =>
       this._setValue("title", event.target.value.trim() || undefined)
     );
-    ["show_title", "show_station_id", "show_live_status", "show_last_updated", "compact_mode", "show_daily", "show_efficiency", "animation", "show_controls"].forEach((key) => {
+    ["layout","battery_capacity_kwh","minimum_soc","grid_limit_kw","stale_minutes","daily_tiles","font_scale","solar_color","battery_color","grid_color","load_color"].forEach(key => this.shadowRoot.getElementById(key)?.addEventListener("change", e => this._setValue(key, e.target.value.trim() || undefined)));
+    ["show_battery_autonomy", "show_title", "show_station_id", "show_live_status", "show_last_updated", "compact_mode", "show_daily", "show_efficiency", "animation", "show_controls"].forEach((key) => {
       this.shadowRoot.getElementById(key)?.addEventListener("change", (event) =>
         this._setValue(key, event.target.checked)
       );
@@ -2780,6 +2807,37 @@ class DeyeCloudEnergyFlowCardEditor extends HTMLElement {
       </div>`;
   }
 }
+
+class DeyeCloudSummaryCard extends DeyeCloudEnergyFlowCard {
+  static getStubConfig() { return {}; }
+  static getConfigElement() { return undefined; }
+  connectedCallback() { this._render(); }
+  disconnectedCallback() {}
+  getCardSize() { return 1; }
+  getGridOptions() { return {columns:12, rows:1, min_columns:6, min_rows:1}; }
+  _render() {
+    if (!this.shadowRoot || !this._hass) return;
+    const station = this._selectedStationId();
+    const locale = STRINGS[this._language()].locale;
+    const read = key => station ? stateNumber(this._findEntity(key, station)?.stateObj) : null;
+    const imported = read("grid_import_power");
+    const exported = read("grid_export_power");
+    const grid = imported === null && exported === null ? null : (imported ?? 0) - (exported ?? 0);
+    const soc = read("battery_soc");
+    const items = [
+      ["Solar","mdi:solar-power","#ffb31a",formatPower(read("solar_power"),locale)],
+      ["Battery","mdi:battery","#20b486",soc === null ? "—" : Math.round(soc)+"%"],
+      ["Grid (positive import, negative export)","mdi:transmission-tower","#4d82f3",formatPower(grid,locale)],
+      ["Home","mdi:home","#f06665",formatPower(read("load_power"),locale)]
+    ];
+    this.shadowRoot.innerHTML = `<style>
+      :host{display:block} ha-card{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;overflow-x:auto;min-height:32px}
+      .metric{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:12px;font-weight:600}
+      ha-icon{--mdc-icon-size:16px}
+    </style><ha-card>${items.map(([label,icon,color,value])=>`<span class="metric" title="${escapeHtml(label)}" aria-label="${escapeHtml(label+": "+value)}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon>${escapeHtml(value)}</span>`).join("")}</ha-card>`;
+  }
+}
+if (!customElements.get("deyecloud-summary-card")) customElements.define("deyecloud-summary-card", DeyeCloudSummaryCard);
 
 if (!customElements.get(CARD_TAG)) {
   customElements.define(CARD_TAG, DeyeCloudEnergyFlowCard);
@@ -2841,6 +2899,12 @@ if (customElements.get(CARD_TAG)) {
     `DeyeCloud card picker registration skipped: custom element ${CARD_TAG} was not defined.`
   );
 }
+
+if (!customCardsRegistry.some(card => card.type === "deyecloud-summary-card")) customCardsRegistry.push({
+  type:"deyecloud-summary-card", name:"DeyeCloud Single-line Summary", preview:false,
+  description:"Solar, battery, grid and home power in one line.",
+  documentationURL:"https://github.com/ricardogermano86/hass-deyecloud-pretty"
+});
 
 console.info(
   `%c DeyeCloud Energy Flow Card %c v${CARD_VERSION} `,
