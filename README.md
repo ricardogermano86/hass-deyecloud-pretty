@@ -4,7 +4,7 @@ An independent community fork of [hass-deyecloud](https://github.com/heavenknows
 
 This fork focuses on dashboard customization, compact energy-flow layouts and usability improvements while preserving compatibility with the original Deye Cloud integration. It is not affiliated with Deye or the original maintainer. The original project and its contributors retain their attribution under the MIT license.
 
-> Dashboard customization features are under development; consult the release notes for availability.
+> Dashboard customization features are available on the development branch and pending release.
 
 
 ## 👤 Original project and attribution
@@ -53,6 +53,21 @@ A custom integration to connect your Home Assistant with your Deye solar inverte
 
 ---
 
+
+## Dashboard customization
+
+The visual card editor supports independent title, station ID, live status, last-update timestamp and compact layout options. The timestamp uses Home Assistant entity update times, not necessarily the inverter measurement time.
+
+```yaml
+type: custom:deyecloud-energy-flow-card
+show_title: false
+show_station_id: false
+show_live_status: false
+show_last_updated: true
+compact_mode: true
+```
+
+All header visibility options default to true; compact mode defaults to false. Hiding the station ID also hides the station selector; use the editor to select a station.
 
 ## ⚡ Bundled Energy Flow Card
 
