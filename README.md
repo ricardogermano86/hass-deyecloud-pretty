@@ -1,5 +1,13 @@
+# DeyeCloud Pretty — Home Assistant
 
-## 👤 Owner
+An independent community fork of [hass-deyecloud](https://github.com/heavenknows1978/hass-deyecloud), originally developed by Trần Công Tuấn Anh (@heavenknows1978).
+
+This fork focuses on dashboard customization, compact energy-flow layouts and usability improvements while preserving compatibility with the original Deye Cloud integration. It is not affiliated with Deye or the original maintainer. The original project and its contributors retain their attribution under the MIT license.
+
+> Dashboard customization features are available on the development branch and pending release.
+
+
+## 👤 Original project and attribution
 
 - **Name**: Trần Công Tuấn Anh  
 - **GitHub**: [@heavenknows1978](https://github.com/heavenknows1978)  
@@ -39,12 +47,27 @@ A custom integration to connect your Home Assistant with your Deye solar inverte
 ### Option 2: Via HACS
 
 1. Go to HACS → Integrations → 3-dot menu → Custom repositories
-2. Add: `https://github.com/heavenknows1978/hass-deyecloud` (as Integration)
+2. Add: `https://github.com/ricardogermano86/hass-deyecloud-pretty` (as Integration)
 3. Search for "DeyeCloud" in HACS Integrations and install
 4. Restart Home Assistant and add via UI
 
 ---
 
+
+## Dashboard customization
+
+The visual card editor supports independent title, station ID, live status, last-update timestamp and compact layout options. The timestamp uses Home Assistant entity update times, not necessarily the inverter measurement time.
+
+```yaml
+type: custom:deyecloud-energy-flow-card
+show_title: false
+show_station_id: false
+show_live_status: false
+show_last_updated: true
+compact_mode: true
+```
+
+All header visibility options default to true; compact mode defaults to false. Hiding the station ID also hides the station selector; use the editor to select a station.
 
 ## ⚡ Bundled Energy Flow Card
 
