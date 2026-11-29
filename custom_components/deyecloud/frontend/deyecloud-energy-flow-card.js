@@ -919,6 +919,11 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         </label>`
       : `<span class="station-id">${escapeHtml(t.station)} ${escapeHtml(stationId)}</span>`;
 
+    const showTitle = this._config.show_title !== false;
+    const showStation = this._config.show_station_id !== false;
+    const showLive = this._config.show_live_status !== false;
+    const showUpdated = this._config.show_last_updated !== false;
+    const compact = this._config.compact_mode === true;
     const animationClass = this._config.animation === false ? "no-animation" : "";
     const node = ({ className, title, status, value, icon, entityId, badge }) => `
       <button class="flow-node ${className}" data-entity="${escapeHtml(entityId || "")}" ${entityId ? "" : "disabled"}>
@@ -943,21 +948,19 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
     const controlsHtml = this._controlsSection(stationId, t, locale);
     this.shadowRoot.innerHTML = `
       ${this._styles()}
-      <ha-card class="energy-card ${animationClass}">
-        <header class="card-header">
-          <div class="brand-mark">${iconSolar()}</div>
-          <div class="header-copy">
-            <h2>${escapeHtml(this._stationName(stationId))}</h2>
-            <div class="header-meta">
-              ${stationSelector}
-              <span class="status-badge ${statusClass}"><i></i>${escapeHtml(statusText)}</span>
-            </div>
-          </div>
-          <div class="updated-at">
-            <span>${escapeHtml(t.updated)}</span>
-            <strong>${escapeHtml(relativeTime(latestDate, locale))}</strong>
-          </div>
-        </header>
+      <ha-card class="energy-card ${animationClass} ${compact ? "compact-mode" : ""}">
+        ${showTitle || showStation || showLive || showUpdated ? `
+        <header class="card-header custom-header ${showTitle || showStation || showLive ? "" : "timestamp-only"}">
+          ${showTitle ? `<div class="brand-mark">${iconSolar()}</div>` : ""}
+          ${showTitle || showStation || showLive ? `<div class="header-copy">
+            ${showTitle ? `<h2>${escapeHtml(this._stationName(stationId))}</h2>` : ""}
+            ${showStation || showLive ? `<div class="header-meta">
+              ${showStation ? stationSelector : ""}
+              ${showLive ? `<span class="status-badge ${statusClass}"><i></i>${escapeHtml(statusText)}</span>` : ""}
+            </div>` : ""}
+          </div>` : ""}
+          ${showUpdated ? `<div class="updated-at">${escapeHtml(t.updated)}: ${escapeHtml(latestDate ? latestDate.toLocaleTimeString(locale, {hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false}) : "—")}</div>` : ""}
+        </header>` : ""}
 
         <div class="card-body ${controlsHtml ? "has-controls" : ""}">
         <div class="main-col">
@@ -1663,6 +1666,13 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .status-badge.online i { animation: livePulse 1.8s ease-out infinite; }
 
         .updated-at { text-align: right; font-size: 11px; color: var(--deye-muted); }
+        .custom-header { display: flex; flex-wrap: wrap; gap: 8px; }
+        .custom-header .header-copy { flex: 1; }
+        .custom-header .updated-at { display: block; white-space: nowrap; margin-left: auto; }
+        .custom-header.timestamp-only { padding: 5px 12px 0; }
+        .compact-mode .custom-header { padding: 6px 10px 2px; gap: 6px; }
+        .compact-mode .brand-mark { width: 30px; height: 30px; padding: 4px; }
+        .compact-mode .diagram-stage { min-height: 300px; margin-top: 2px; }
         .updated-at span, .updated-at strong { display: block; }
         .updated-at strong { margin-top: 2px; color: var(--deye-text); font-weight: 650; }
 
@@ -2713,6 +2723,11 @@ class DeyeCloudEnergyFlowCardEditor extends HTMLElement {
           <span>${escapeHtml(t.editorTitle)}</span>
           <input id="title" type="text" value="${escapeHtml(this._config.title || "")}" placeholder="${escapeHtml(t.defaultTitle)}" />
         </label>
+        ${this._switch("show_title", "Show title", this._config.show_title !== false)}
+        ${this._switch("show_station_id", "Show station ID", this._config.show_station_id !== false)}
+        ${this._switch("show_live_status", "Show live status", this._config.show_live_status !== false)}
+        ${this._switch("show_last_updated", "Show last updated", this._config.show_last_updated !== false)}
+        ${this._switch("compact_mode", "Compact mode", this._config.compact_mode === true)}
         ${this._switch("show_daily", t.editorDaily, this._config.show_daily !== false)}
         ${this._switch("show_efficiency", t.editorEfficiency, this._config.show_efficiency !== false)}
         ${this._switch("animation", t.editorAnimation, this._config.animation !== false)}
@@ -2726,7 +2741,7 @@ class DeyeCloudEnergyFlowCardEditor extends HTMLElement {
     this.shadowRoot.getElementById("title")?.addEventListener("change", (event) =>
       this._setValue("title", event.target.value.trim() || undefined)
     );
-    ["show_daily", "show_efficiency", "animation", "show_controls"].forEach((key) => {
+    ["show_title", "show_station_id", "show_live_status", "show_last_updated", "compact_mode", "show_daily", "show_efficiency", "animation", "show_controls"].forEach((key) => {
       this.shadowRoot.getElementById(key)?.addEventListener("change", (event) =>
         this._setValue(key, event.target.checked)
       );
