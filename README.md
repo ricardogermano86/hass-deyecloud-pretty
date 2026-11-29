@@ -56,7 +56,7 @@ A custom integration to connect your Home Assistant with your Deye solar inverte
 
 ## Dashboard customization
 
-The visual card editor supports independent title, station ID, live status, last-update timestamp and compact layout options. The timestamp uses Home Assistant entity update times, not necessarily the inverter measurement time.
+The visual card editor supports independent title, station ID, live status, last-update timestamp and compact layout options. The timestamp uses Home Assistant entity update times, not necessarily the inverter measurement time. The elapsed age (for example, `12s ago` or `1m 05s ago`) refreshes every second locally without additional cloud API requests. Frontend version changes invalidate the browser resource cache after Home Assistant restarts.
 
 ```yaml
 type: custom:deyecloud-energy-flow-card
