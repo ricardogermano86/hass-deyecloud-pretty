@@ -810,7 +810,6 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
             <p>${escapeHtml(t.noStationHelp)}</p>
             <span>${escapeHtml(t.dataHint)}</span>
           </ha-card>`;
-    this._updateAge();
         return;
       }
 
@@ -1106,6 +1105,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         ${controlsHtml ? `<div class="side-col">${controlsHtml}</div>` : ""}
         </div>
       </ha-card>`;
+    this._updateAge();
 
     const select = this.shadowRoot.getElementById("station-select");
     if (select) {
