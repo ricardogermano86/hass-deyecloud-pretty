@@ -1,5 +1,13 @@
+# DeyeCloud Pretty — Home Assistant
 
-## 👤 Owner
+An independent community fork of [hass-deyecloud](https://github.com/heavenknows1978/hass-deyecloud), originally developed by Trần Công Tuấn Anh (@heavenknows1978).
+
+This fork focuses on dashboard customization, compact energy-flow layouts and usability improvements while preserving compatibility with the original Deye Cloud integration. It is not affiliated with Deye or the original maintainer. The original project and its contributors retain their attribution under the MIT license.
+
+> Dashboard customization features are under development; consult the release notes for availability.
+
+
+## 👤 Original project and attribution
 
 - **Name**: Trần Công Tuấn Anh  
 - **GitHub**: [@heavenknows1978](https://github.com/heavenknows1978)  
@@ -39,7 +47,7 @@ A custom integration to connect your Home Assistant with your Deye solar inverte
 ### Option 2: Via HACS
 
 1. Go to HACS → Integrations → 3-dot menu → Custom repositories
-2. Add: `https://github.com/heavenknows1978/hass-deyecloud` (as Integration)
+2. Add: `https://github.com/ricardogermano86/hass-deyecloud-pretty` (as Integration)
 3. Search for "DeyeCloud" in HACS Integrations and install
 4. Restart Home Assistant and add via UI
 
