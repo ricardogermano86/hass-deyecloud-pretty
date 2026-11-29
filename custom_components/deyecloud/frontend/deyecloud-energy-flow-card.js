@@ -2808,6 +2808,37 @@ class DeyeCloudEnergyFlowCardEditor extends HTMLElement {
   }
 }
 
+class DeyeCloudSummaryCard extends DeyeCloudEnergyFlowCard {
+  static getStubConfig() { return {}; }
+  static getConfigElement() { return undefined; }
+  connectedCallback() { this._render(); }
+  disconnectedCallback() {}
+  getCardSize() { return 1; }
+  getGridOptions() { return {columns:12, rows:1, min_columns:6, min_rows:1}; }
+  _render() {
+    if (!this.shadowRoot || !this._hass) return;
+    const station = this._selectedStationId();
+    const locale = STRINGS[this._language()].locale;
+    const read = key => station ? stateNumber(this._findEntity(key, station)?.stateObj) : null;
+    const imported = read("grid_import_power");
+    const exported = read("grid_export_power");
+    const grid = imported === null && exported === null ? null : (imported ?? 0) - (exported ?? 0);
+    const soc = read("battery_soc");
+    const items = [
+      ["Solar","mdi:solar-power","#ffb31a",formatPower(read("solar_power"),locale)],
+      ["Battery","mdi:battery","#20b486",soc === null ? "—" : Math.round(soc)+"%"],
+      ["Grid (positive import, negative export)","mdi:transmission-tower","#4d82f3",formatPower(grid,locale)],
+      ["Home","mdi:home","#f06665",formatPower(read("load_power"),locale)]
+    ];
+    this.shadowRoot.innerHTML = `<style>
+      :host{display:block} ha-card{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;overflow-x:auto;min-height:32px}
+      .metric{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:12px;font-weight:600}
+      ha-icon{--mdc-icon-size:16px}
+    </style><ha-card>${items.map(([label,icon,color,value])=>`<span class="metric" title="${escapeHtml(label)}" aria-label="${escapeHtml(label+": "+value)}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon>${escapeHtml(value)}</span>`).join("")}</ha-card>`;
+  }
+}
+if (!customElements.get("deyecloud-summary-card")) customElements.define("deyecloud-summary-card", DeyeCloudSummaryCard);
+
 if (!customElements.get(CARD_TAG)) {
   customElements.define(CARD_TAG, DeyeCloudEnergyFlowCard);
 }
@@ -2868,6 +2899,12 @@ if (customElements.get(CARD_TAG)) {
     `DeyeCloud card picker registration skipped: custom element ${CARD_TAG} was not defined.`
   );
 }
+
+if (!customCardsRegistry.some(card => card.type === "deyecloud-summary-card")) customCardsRegistry.push({
+  type:"deyecloud-summary-card", name:"DeyeCloud Single-line Summary", preview:false,
+  description:"Solar, battery, grid and home power in one line.",
+  documentationURL:"https://github.com/ricardogermano86/hass-deyecloud-pretty"
+});
 
 console.info(
   `%c DeyeCloud Energy Flow Card %c v${CARD_VERSION} `,
