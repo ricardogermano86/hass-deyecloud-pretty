@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.6.0";
+const CARD_VERSION = "2.6.1";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
@@ -586,6 +586,28 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
     this._ctrl = { confirm: null, pending: {}, toast: null, editing: null, draft: "", device: null };
   }
 
+  connectedCallback() {
+    this._updateAge();
+    if (!this._ageTimer) this._ageTimer = setInterval(() => this._updateAge(), 1000);
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._ageTimer);
+    this._ageTimer = null;
+  }
+
+  _updateAge() {
+    const node = this.shadowRoot?.querySelector("[data-update-age]");
+    if (!node) return;
+    const timestamp = Number(node.dataset.updateAge);
+    if (!timestamp) { node.textContent = ""; return; }
+    const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const elapsed = hours ? hours + "h " + (minutes % 60) + "m" : minutes ? minutes + "m " + String(seconds % 60).padStart(2, "0") + "s" : seconds + "s";
+    node.textContent = " (" + elapsed + " ago)";
+  }
+
   static getStubConfig() {
     return {
       show_daily: true,
@@ -959,7 +981,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
               ${showLive ? `<span class="status-badge ${statusClass}"><i></i>${escapeHtml(statusText)}</span>` : ""}
             </div>` : ""}
           </div>` : ""}
-          ${showUpdated ? `<div class="updated-at">${escapeHtml(t.updated)}: ${escapeHtml(latestDate ? latestDate.toLocaleTimeString(locale, {hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false}) : "—")}</div>` : ""}
+          ${showUpdated ? `<div class="updated-at">${escapeHtml(t.updated)}: ${escapeHtml(latestDate ? latestDate.toLocaleTimeString(locale, {hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false}) : "—")}<span class="update-age" data-update-age="${latestDate?.getTime() || 0}"></span></div>` : ""}
         </header>` : ""}
 
         <div class="card-body ${controlsHtml ? "has-controls" : ""}">
@@ -1083,6 +1105,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         ${controlsHtml ? `<div class="side-col">${controlsHtml}</div>` : ""}
         </div>
       </ha-card>`;
+    this._updateAge();
 
     const select = this.shadowRoot.getElementById("station-select");
     if (select) {
@@ -1674,6 +1697,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .compact-mode .brand-mark { width: 30px; height: 30px; padding: 4px; }
         .compact-mode .diagram-stage { min-height: 300px; margin-top: 2px; }
         .updated-at span, .updated-at strong { display: block; }
+        .updated-at .update-age { display: inline; }
         .updated-at strong { margin-top: 2px; color: var(--deye-text); font-weight: 650; }
 
         .diagram-stage {
