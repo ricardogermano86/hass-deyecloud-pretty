@@ -249,7 +249,7 @@ type: custom:deyecloud-summary-card
 # station_id: '123456' # optional
 ```
 
-Shows solar power, battery SOC, signed grid power (positive import, negative export), and home power. Uses existing Home Assistant entities without extra API calls.
+Shows solar power, battery SOC, utility grid power (same magnitude as the main card), and home power. Uses existing Home Assistant entities without extra API calls.
 
 
 ### Dashboard badges
@@ -261,9 +261,12 @@ type: custom:deyecloud-summary-badge
 metric: all
 ```
 
-For individual badges set `metric` to `solar`, `battery`, `grid`, or `home`. Optional `station_id` selects a station. Grid power is positive for import and negative for export. No extra API calls are made. Existing cards remain available.
+For individual badges set `metric` to `solar`, `battery`, `grid`, or `home`. Optional `station_id` selects a station. Grid power matches the Utility grid node in the main card. No extra API calls are made. Existing cards remain available.
 
 
 ### Battery direction fallback (2.7.3)
 
 When dedicated charge/discharge readings are inactive, the card uses signed station battery power: negative means charging, positive means discharging, and readings within ±5 W are idle. This convention was confirmed on the maintainer's Deye installation. No additional API calls or inverter commands are used.
+
+
+In v2.7.4, summary cards and badges use the same grid display rules as the main Utility grid node, including the general grid net power fallback.
