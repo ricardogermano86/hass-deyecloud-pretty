@@ -1,0 +1,28 @@
+name: Pretty validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --check custom_components/deyecloud/frontend/deyecloud-energy-flow-card.js
+      - run: python -m compileall -q custom_components/deyecloud
+      - run: |
+          python - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path('custom_components/deyecloud')
+          version = json.loads((root / 'manifest.json').read_text())['version']
+          for file in ['__init__.py', 'frontend/deyecloud-energy-flow-card.js']:
+              assert re.search(r'CARD_VERSION = "([^"]+)"', (root / file).read_text()).group(1) == version
+          PY
