@@ -269,4 +269,6 @@ For individual badges set `metric` to `solar`, `battery`, `grid`, or `home`. Opt
 When dedicated charge/discharge readings are inactive, the card uses signed station battery power: negative means charging, positive means discharging, and readings within ±5 W are idle. This convention was confirmed on the maintainer's Deye installation. No additional API calls or inverter commands are used.
 
 
-In v2.7.4, summary cards and badges use the same grid display rules as the main Utility grid node, including the general grid net power fallback.
+In v2.7.5, summary cards and badges use the same grid display rules as the main Utility grid node, including the general grid net power fallback.
+
+Summary cards and badges show a small live age indicator (e.g. `15s`, `2m`) based on the latest station entity update. Set `show_last_updated: false` to hide it. No extra API polling.
