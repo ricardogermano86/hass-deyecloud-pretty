@@ -238,3 +238,15 @@ The bundled card provides a complete visual power-flow dashboard. A ready-to-pas
 ## 📄 License
 
 [MIT License](LICENSE)
+
+
+### Single-line energy summary card
+
+Add a separate compact card using YAML:
+
+```yaml
+type: custom:deyecloud-summary-card
+# station_id: '123456' # optional
+```
+
+Shows solar power, battery SOC, signed grid power (positive import, negative export), and home power. Uses existing Home Assistant entities without extra API calls.
