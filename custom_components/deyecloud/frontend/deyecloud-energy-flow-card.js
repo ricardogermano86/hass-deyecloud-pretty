@@ -1602,13 +1602,13 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         :host {
           display: block;
           container-type: inline-size;
-          --deye-solar: #ffb31a;
+          --deye-solar: ${/^#[0-9a-f]{6}$/i.test(this._config.solar_color || "") ? this._config.solar_color : "#ffb31a"};
           --deye-solar-soft: rgba(255, 179, 26, 0.18);
-          --deye-battery: #20b486;
+          --deye-battery: ${/^#[0-9a-f]{6}$/i.test(this._config.battery_color || "") ? this._config.battery_color : "#20b486"};
           --deye-battery-soft: rgba(32, 180, 134, 0.17);
-          --deye-grid: #4d82f3;
+          --deye-grid: ${/^#[0-9a-f]{6}$/i.test(this._config.grid_color || "") ? this._config.grid_color : "#4d82f3"};
           --deye-grid-soft: rgba(77, 130, 243, 0.17);
-          --deye-load: #f06665;
+          --deye-load: ${/^#[0-9a-f]{6}$/i.test(this._config.load_color || "") ? this._config.load_color : "#f06665"};
           --deye-load-soft: rgba(240, 102, 101, 0.16);
           --deye-inverter: var(--primary-color, #4d82f3);
           --deye-text: var(--primary-text-color, #20242c);
@@ -1616,6 +1616,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
           --deye-card: var(--ha-card-background, var(--card-background-color, #fff));
           --deye-surface: color-mix(in srgb, var(--deye-card) 92%, var(--primary-color, #4d82f3) 8%);
           --deye-border: color-mix(in srgb, var(--deye-muted) 21%, transparent);
+          --deye-font-scale: ${clamp(Number(this._config.font_scale) || 1, 0.8, 1.3)};
           color: var(--deye-text);
         }
 
@@ -1848,7 +1849,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .node-icon svg { width: 100%; height: 100%; overflow: visible; }
         .node-copy { min-width: 0; display: flex; flex-direction: column; }
         .node-title { color: var(--deye-muted); font-size: clamp(10px, 1.2cqw, 12px); line-height: 1.15; }
-        .node-copy strong { color: var(--deye-text); font-size: clamp(16px, 1.9cqw, 26px); line-height: 1.25; white-space: nowrap; }
+        .node-copy strong { color: var(--deye-text); font-size: calc(clamp(16px, 1.9cqw, 26px) * var(--deye-font-scale)); line-height: 1.25; white-space: nowrap; }
         .node-status { color: currentColor; font-size: clamp(10px, 1.1cqw, 12px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .node-badge {
           position: absolute;
@@ -2215,7 +2216,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
             overflow: hidden;
             text-overflow: ellipsis;
           }
-          .node-copy strong { font-size: clamp(13px, 3.4cqw, 16px); }
+          .node-copy strong { font-size: calc(clamp(13px, 3.4cqw, 16px) * var(--deye-font-scale)); }
           .node-status { max-width: 100%; font-size: 10px; }
           .node-badge { right: 6px; top: 6px; }
           /* The nodes already show these values; in narrow cards the
@@ -2772,7 +2773,7 @@ class DeyeCloudEnergyFlowCardEditor extends HTMLElement {
         ${this._switch("show_last_updated", "Show last updated", this._config.show_last_updated !== false)}
         <label>Layout<select id="layout">${["standard","compact","minimal"].map(v => `<option value="${v}" ${(this._config.layout || (this._config.compact_mode ? "compact" : "standard")) === v ? "selected" : ""}>${v}</option>`).join("")}</select></label>
         ${this._switch("show_battery_autonomy", "Show battery autonomy", this._config.show_battery_autonomy === true)}
-        ${[["battery_capacity_kwh","Battery capacity (kWh)"],["minimum_soc","Minimum SOC (%)"],["grid_limit_kw","Grid import limit (kW)"],["stale_minutes","Stale threshold (minutes)"],["daily_tiles","Daily tiles (comma-separated: sun,home,import,export,charge,discharge)"]].map(([key,label]) => `<label>${label}<input type="text" id="${key}" value="${escapeHtml(this._config[key] ?? "")}"></label>`).join("")}
+        ${[["battery_capacity_kwh","Battery capacity (kWh)"],["minimum_soc","Minimum SOC (%)"],["grid_limit_kw","Grid import limit (kW)"],["stale_minutes","Stale threshold (minutes)"],["font_scale","Font scale (0.8–1.3)"],["solar_color","Solar color (#RRGGBB)"],["battery_color","Battery color (#RRGGBB)"],["grid_color","Grid color (#RRGGBB)"],["load_color","Home color (#RRGGBB)"],["daily_tiles","Daily tiles (comma-separated: sun,home,import,export,charge,discharge)"]].map(([key,label]) => `<label>${label}<input type="text" id="${key}" value="${escapeHtml(this._config[key] ?? "")}"></label>`).join("")}
         ${this._switch("show_daily", t.editorDaily, this._config.show_daily !== false)}
         ${this._switch("show_efficiency", t.editorEfficiency, this._config.show_efficiency !== false)}
         ${this._switch("animation", t.editorAnimation, this._config.animation !== false)}
@@ -2786,7 +2787,7 @@ class DeyeCloudEnergyFlowCardEditor extends HTMLElement {
     this.shadowRoot.getElementById("title")?.addEventListener("change", (event) =>
       this._setValue("title", event.target.value.trim() || undefined)
     );
-    ["layout","battery_capacity_kwh","minimum_soc","grid_limit_kw","stale_minutes","daily_tiles"].forEach(key => this.shadowRoot.getElementById(key)?.addEventListener("change", e => this._setValue(key, e.target.value.trim() || undefined)));
+    ["layout","battery_capacity_kwh","minimum_soc","grid_limit_kw","stale_minutes","daily_tiles","font_scale","solar_color","battery_color","grid_color","load_color"].forEach(key => this.shadowRoot.getElementById(key)?.addEventListener("change", e => this._setValue(key, e.target.value.trim() || undefined)));
     ["show_battery_autonomy", "show_title", "show_station_id", "show_live_status", "show_last_updated", "compact_mode", "show_daily", "show_efficiency", "animation", "show_controls"].forEach((key) => {
       this.shadowRoot.getElementById(key)?.addEventListener("change", (event) =>
         this._setValue(key, event.target.checked)
