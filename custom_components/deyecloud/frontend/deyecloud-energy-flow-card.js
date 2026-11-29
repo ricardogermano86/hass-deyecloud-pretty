@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.7.4";
+const CARD_VERSION = "2.7.5";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
@@ -2824,8 +2824,21 @@ class DeyeCloudEnergyFlowCardEditor extends HTMLElement {
 class DeyeCloudSummaryCard extends DeyeCloudEnergyFlowCard {
   static getStubConfig() { return {}; }
   static getConfigElement() { return undefined; }
-  connectedCallback() { this._render(); }
-  disconnectedCallback() {}
+  connectedCallback() { this._render(); if (!this._ageTimer) this._ageTimer = setInterval(() => this._updateAge(), 1000); }
+  disconnectedCallback() { clearInterval(this._ageTimer); this._ageTimer = null; }
+  _updateAge() {
+    const node = this.shadowRoot?.querySelector("[data-summary-age]");
+    if (!node) return;
+    const timestamp = Number(node.dataset.summaryAge);
+    const seconds = Math.max(0, Math.floor((Date.now() - timestamp)/1000));
+    node.textContent = !timestamp ? "—" : seconds < 60 ? seconds+"s" : seconds < 3600 ? Math.floor(seconds/60)+"m" : Math.floor(seconds/3600)+"h";
+  }
+  _ageMarkup(station) {
+    if (this._config.show_last_updated === false) return "";
+    const keys = ["solar_power","load_power","grid_import_power","grid_export_power","grid_net_power","battery_power","battery_soc"];
+    const latest = station ? this._latestEntityDate(keys.map(key => this._findEntity(key,station))) : null;
+    return `<span class="summary-age" title="Time since last entity update" data-summary-age="${latest?.getTime() || 0}"></span>`;
+  }
   getCardSize() { return 1; }
   getGridOptions() { return {columns:12, rows:1, min_columns:6, min_rows:1}; }
   _render() {
@@ -2846,8 +2859,9 @@ class DeyeCloudSummaryCard extends DeyeCloudEnergyFlowCard {
     this.shadowRoot.innerHTML = `<style>
       :host{display:block} ha-card{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;overflow-x:auto;min-height:32px}
       .metric{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:12px;font-weight:600}
-      ha-icon{--mdc-icon-size:16px}
-    </style><ha-card>${items.map(([label,icon,color,value])=>`<span class="metric" title="${escapeHtml(label)}" aria-label="${escapeHtml(label+": "+value)}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon>${escapeHtml(value)}</span>`).join("")}</ha-card>`;
+      ha-icon{--mdc-icon-size:16px} .summary-age{font-size:10px;color:var(--secondary-text-color);white-space:nowrap;font-weight:400}
+    </style><ha-card>${items.map(([label,icon,color,value])=>`<span class="metric" title="${escapeHtml(label)}" aria-label="${escapeHtml(label+": "+value)}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon>${escapeHtml(value)}</span>`).join("")}${this._ageMarkup(station)}</ha-card>`;
+    this._updateAge();
   }
 }
 if (!customElements.get("deyecloud-summary-card")) customElements.define("deyecloud-summary-card", DeyeCloudSummaryCard);
@@ -2874,8 +2888,9 @@ class DeyeCloudSummaryBadge extends DeyeCloudSummaryCard {
       :host{display:inline-block;max-width:100%;vertical-align:middle}
       .badge{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 10px;border:1px solid var(--divider-color);border-radius:20px;background:var(--ha-card-background,var(--card-background-color));color:var(--primary-text-color);overflow-x:auto;box-sizing:border-box}
       .metric{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:12px;font-weight:600}
-      ha-icon{--mdc-icon-size:16px}
-    </style><div class="badge">${visible.map(([key,label,icon,color,value])=>`<span class="metric" title="${escapeHtml(label)}" aria-label="${escapeHtml(label+": "+value)}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon>${escapeHtml(value)}</span>`).join("")}</div>`;
+      ha-icon{--mdc-icon-size:16px} .summary-age{font-size:10px;color:var(--secondary-text-color);white-space:nowrap;font-weight:400}
+    </style><div class="badge">${visible.map(([key,label,icon,color,value])=>`<span class="metric" title="${escapeHtml(label)}" aria-label="${escapeHtml(label+": "+value)}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon>${escapeHtml(value)}</span>`).join("")}${this._ageMarkup(station)}</div>`;
+    this._updateAge();
   }
 }
 if (!customElements.get("deyecloud-summary-badge")) customElements.define("deyecloud-summary-badge", DeyeCloudSummaryBadge);
