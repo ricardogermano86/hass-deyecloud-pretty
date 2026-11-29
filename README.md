@@ -7,6 +7,12 @@ This fork focuses on dashboard customization, compact energy-flow layouts and us
 > Dashboard customization features are available on the development branch and pending release.
 
 
+## 👤 Fork maintainer
+
+- **Name**: Ricardo Germano
+- **GitHub**: [@ricardogermano86](https://github.com/ricardogermano86)
+- **Repo**: [hass-deyecloud-pretty](https://github.com/ricardogermano86/hass-deyecloud-pretty)
+
 ## 👤 Original project and attribution
 
 - **Name**: Trần Công Tuấn Anh  
@@ -55,6 +61,26 @@ A custom integration to connect your Home Assistant with your Deye solar inverte
 
 
 ## Dashboard customization
+
+The existing standard layout remains the default. Optional settings:
+
+```yaml
+layout: compact # standard, compact, minimal
+show_battery_autonomy: true
+battery_capacity_kwh: 16
+minimum_soc: 20
+grid_limit_kw: 6.9
+stale_minutes: 3
+daily_tiles: [sun, home, import, export, charge, discharge]
+font_scale: 1.0
+solar_color: '#ffb31a'
+battery_color: '#20b486'
+grid_color: '#4d82f3'
+load_color: '#f06665'
+```
+
+Battery estimates assume constant measured power and nominal capacity; grid limit is informational only. Daily tiles can be reordered or omitted. Existing automatic W/kW formatting is retained.
+
 
 The visual card editor supports independent title, station ID, live status, last-update timestamp and compact layout options. The timestamp uses Home Assistant entity update times, not necessarily the inverter measurement time. The elapsed age (for example, `12s ago` or `1m 05s ago`) refreshes every second locally without additional cloud API requests. Frontend version changes invalidate the browser resource cache after Home Assistant restarts.
 
