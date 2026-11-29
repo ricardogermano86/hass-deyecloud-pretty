@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.7.0";
+const CARD_VERSION = "2.7.1";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
@@ -2838,6 +2838,39 @@ class DeyeCloudSummaryCard extends DeyeCloudEnergyFlowCard {
   }
 }
 if (!customElements.get("deyecloud-summary-card")) customElements.define("deyecloud-summary-card", DeyeCloudSummaryCard);
+
+class DeyeCloudSummaryBadge extends DeyeCloudSummaryCard {
+  static getStubConfig() { return {metric:"all"}; }
+  _render() {
+    if (!this.shadowRoot || !this._hass) return;
+    const station = this._selectedStationId();
+    const locale = STRINGS[this._language()].locale;
+    const read = key => station ? stateNumber(this._findEntity(key, station)?.stateObj) : null;
+    const imported = read("grid_import_power"), exported = read("grid_export_power");
+    const grid = imported === null && exported === null ? null : (imported ?? 0) - (exported ?? 0);
+    const soc = read("battery_soc");
+    const items = [
+      ["solar","Solar","mdi:solar-power","#ffb31a",formatPower(read("solar_power"),locale)],
+      ["battery","Battery","mdi:battery","#20b486",soc === null ? "—" : Math.round(soc)+"%"],
+      ["grid","Grid (positive import, negative export)","mdi:transmission-tower","#4d82f3",formatPower(grid,locale)],
+      ["home","Home","mdi:home","#f06665",formatPower(read("load_power"),locale)]
+    ];
+    const metric = this._config.metric || "all";
+    const visible = items.filter(item => metric === "all" || item[0] === metric);
+    this.shadowRoot.innerHTML = `<style>
+      :host{display:inline-block;max-width:100%;vertical-align:middle}
+      .badge{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 10px;border:1px solid var(--divider-color);border-radius:20px;background:var(--ha-card-background,var(--card-background-color));color:var(--primary-text-color);overflow-x:auto;box-sizing:border-box}
+      .metric{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:12px;font-weight:600}
+      ha-icon{--mdc-icon-size:16px}
+    </style><div class="badge">${visible.map(([key,label,icon,color,value])=>`<span class="metric" title="${escapeHtml(label)}" aria-label="${escapeHtml(label+": "+value)}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon>${escapeHtml(value)}</span>`).join("")}</div>`;
+  }
+}
+if (!customElements.get("deyecloud-summary-badge")) customElements.define("deyecloud-summary-badge", DeyeCloudSummaryBadge);
+const badgeRegistry = window.customBadges || (window.customBadges = []);
+if (!badgeRegistry.some(badge => badge.type === "deyecloud-summary-badge")) badgeRegistry.push({
+  type:"deyecloud-summary-badge", name:"DeyeCloud Energy Summary", preview:false,
+  description:"Combined or individual solar, battery, grid and home metrics."
+});
 
 if (!customElements.get(CARD_TAG)) {
   customElements.define(CARD_TAG, DeyeCloudEnergyFlowCard);

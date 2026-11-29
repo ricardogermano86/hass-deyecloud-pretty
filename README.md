@@ -250,3 +250,15 @@ type: custom:deyecloud-summary-card
 ```
 
 Shows solar power, battery SOC, signed grid power (positive import, negative export), and home power. Uses existing Home Assistant entities without extra API calls.
+
+
+### Dashboard badges
+
+Add a custom badge in the dashboard header using YAML:
+
+```yaml
+type: custom:deyecloud-summary-badge
+metric: all
+```
+
+For individual badges set `metric` to `solar`, `battery`, `grid`, or `home`. Optional `station_id` selects a station. Grid power is positive for import and negative for export. No extra API calls are made. Existing cards remain available.
