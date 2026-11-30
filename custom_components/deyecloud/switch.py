@@ -93,6 +93,7 @@ class DeyeTimeOfUseSwitch(_DeyeSwitch):
         slots = self._controller.settings.get(self._device_sn, {}).get("time_of_use_slots")
         if slots:
             attrs["slots"] = slots
+            attrs["schedule"] = slots
         return attrs
 
     def _payload(self, on: bool) -> dict:

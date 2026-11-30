@@ -4,6 +4,7 @@ import asyncio
 from datetime import datetime, timezone
 import json
 import logging
+import time
 
 import aiohttp
 
@@ -52,6 +53,8 @@ class DeyeCloudController:
         # Last decoded settings per inverter, see decode_settings().
         self.settings: dict[str, dict] = {}
         self.settings_read_at: dict[str, str] = {}
+        self._tou_locks: dict[str, asyncio.Lock] = {}
+        self._pending_tou: dict[str, tuple[list[dict], float]] = {}
 
     async def _request(self, method: str, path: str, payload: dict | None = None) -> dict:
         coordinator = self._coordinator
@@ -147,6 +150,10 @@ class DeyeCloudController:
             "decoded": decode_settings(registers),
         }
         system = await self.async_read_system(device_sn)
+        try:
+            result["tou"] = await self.async_read_tou(device_sn)
+        except DeyeCloudControlError as exc:
+            _LOGGER.debug("Could not read TOU schedule of %s: %s", device_sn, exc)
         if system:
             result["system"] = system
         return result
@@ -174,10 +181,68 @@ class DeyeCloudController:
                 pattern = None
             if pattern:
                 settings["energy_pattern"] = pattern
-        self.settings[str(device_sn)] = settings
+        tou = result.get("tou") or {}
+        slots = tou.get("timeUseSettingItems")
+        if isinstance(slots, list) and len(slots) == 6:
+            settings["time_of_use_slots"] = slots
+        if tou.get("touAction") in ("on", "off"):
+            settings["time_of_use"] = tou["touAction"] == "on"
+        sn = str(device_sn)
+        pending = self._pending_tou.get(sn)
+        if pending:
+            wanted, written_at = pending
+            reported = settings.get("time_of_use_slots")
+            if reported is not None and _tou_matches(reported, wanted):
+                self._pending_tou.pop(sn, None)
+            elif time.monotonic() - written_at < 300:
+                settings["time_of_use_slots"] = wanted
+            else:
+                self._pending_tou.pop(sn, None)
+        self.settings[sn] = settings
         self.settings_read_at[str(device_sn)] = datetime.now(timezone.utc).isoformat()
         async_dispatcher_send(self._coordinator.hass, settings_signal(str(device_sn)))
         return settings
+
+    async def async_read_tou(self, device_sn: str) -> dict:
+        """Read the six-slot schedule from /config/tou."""
+        response = await self._request("POST", "/config/tou", {"deviceSn": str(device_sn)})
+        if not response.get("success"):
+            raise DeyeCloudControlError(
+                f"TOU read rejected: {response.get('msg') or response.get('code')}"
+            )
+        return response
+
+    async def async_set_tou_slots(self, device_sn: str, changes: list[dict]) -> None:
+        """Merge six partial edits and write the full table without losing fields."""
+        sn = str(device_sn)
+        async with self._tou_locks.setdefault(sn, asyncio.Lock()):
+            pending = self._pending_tou.get(sn)
+            previous = pending[0] if pending and time.monotonic() - pending[1] < 300 else None
+            if previous is None:
+                response = await self.async_read_tou(sn)
+                previous = response.get("timeUseSettingItems")
+            if not isinstance(previous, list) or len(previous) != 6:
+                raise DeyeCloudControlError("TOU schedule unavailable; refusing to overwrite unknown slots")
+            slots = [{**old, **patch} for old, patch in zip(previous, changes)]
+            def minutes(slot):
+                value = str(slot.get("time", "")).replace(":", "")
+                if len(value) != 4 or not value.isdigit():
+                    raise DeyeCloudControlError("TOU slot start times must be HH:MM")
+                hh, mm = int(value[:2]), int(value[2:])
+                if hh > 23 or mm > 59 or mm % 5:
+                    raise DeyeCloudControlError("Invalid TOU time or not a 5-minute step")
+                return hh * 60 + mm
+
+            times = [minutes(slot) for slot in slots]
+            if times != sorted(set(times)) or len(times) != 6:
+                raise DeyeCloudControlError("TOU slot start times must be strictly increasing")
+            await self.async_command(
+                "/order/sys/tou/update", {"deviceSn": sn, "timeUseSettingItems": slots}
+            )
+            self._pending_tou[sn] = (slots, time.monotonic())
+            self.settings.setdefault(sn, {})["time_of_use_slots"] = slots
+            self.settings_read_at[sn] = datetime.now(timezone.utc).isoformat()
+            async_dispatcher_send(self._coordinator.hass, settings_signal(sn))
 
     async def async_read_energy_pattern(self, device_sn: str) -> str | None:
         """Read the energy pattern with a Modbus read through customControl."""
@@ -210,3 +275,18 @@ class DeyeCloudController:
             )
             if key in response
         }
+
+def _tou_matches(actual: list[dict], desired: list[dict]) -> bool:
+    """Compare TOU fields while tolerating HH:MM/HHMM normalization."""
+    if len(actual) != 6 or len(desired) != 6:
+        return False
+    for current, expected in zip(actual, desired):
+        for key in ("time", "power", "soc", "voltage", "enableGridCharge", "enableGeneration"):
+            if key not in expected:
+                continue
+            if key == "time":
+                if str(current.get(key)).replace(":", "") != str(expected[key]).replace(":", ""):
+                    return False
+            elif current.get(key) != expected[key]:
+                return False
+    return True

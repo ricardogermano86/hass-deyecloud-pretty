@@ -17,12 +17,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: node --check custom_components/deyecloud/frontend/deyecloud-energy-flow-card.js
+      - run: node --check custom_components/deyecloud/frontend/deyecloud-tou-card.js
+      - run: node --check custom_components/deyecloud/frontend/tou-card-core.js
       - run: python -m compileall -q custom_components/deyecloud
       - run: |
           python - <<'PY'
           import json, pathlib, re
           root = pathlib.Path('custom_components/deyecloud')
           version = json.loads((root / 'manifest.json').read_text())['version']
+          assert json.loads(pathlib.Path('hacs.json').read_text())['version'] == version
           for file in ['__init__.py', 'frontend/deyecloud-energy-flow-card.js']:
               assert re.search(r'CARD_VERSION = "([^"]+)"', (root / file).read_text()).group(1) == version
           PY

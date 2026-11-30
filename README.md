@@ -272,3 +272,18 @@ When dedicated charge/discharge readings are inactive, the card uses signed stat
 In v2.7.5, summary cards and badges use the same grid display rules as the main Utility grid node, including the general grid net power fallback.
 
 Summary cards and badges show a small live age indicator (e.g. `15s`, `2m`) based on the latest station entity update. Set `show_last_updated: false` to hide it. No extra API polling.
+
+## Full Time of Use editing (v2.8.0 preview)
+
+Remote control must first be enabled under **Settings → Devices & services → DeyeCloud Pretty → Configure**.
+The bundled **DeyeCloud Pretty Time Of Use** card edits all six slots while keeping the main energy-flow card unchanged.
+
+```yaml
+type: custom:deyecloud-tou-card
+```
+
+Fields include time, power, battery SOC, grid charging and generator charging. The card sends only changed values to the `deyecloud.set_tou_schedule` action. The backend reads the authoritative six-slot table and preserves other values before making a write. If the cloud does not return all six slots, the write is rejected rather than overwriting unknown settings.
+
+Additional actions: `deyecloud.set_tou_days` (weekday selection) and `deyecloud.set_grid_peak_shaving`. Existing `deyecloud.set_time_of_use`, strategies, cards and entities remain available. **Do not remove the other Deye integration until real inverter read/write tests confirm parity.**
+
+The TOU card core is adapted from [maxbanton/hass-deye-cloud](https://github.com/maxbanton/hass-deye-cloud), copyright Maksym Leonov, licensed under MIT; see [third-party license](THIRD_PARTY_NOTICES.md).

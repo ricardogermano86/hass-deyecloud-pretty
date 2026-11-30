@@ -24,7 +24,7 @@ CONTROL_PLATFORMS: list[Platform] = [Platform.SWITCH, Platform.SELECT, Platform.
 # Each read is a command delivered to the inverter, so keep it infrequent.
 SETTINGS_REFRESH_INTERVAL = timedelta(minutes=30)
 
-CARD_VERSION = "2.7.5"
+CARD_VERSION = "2.8.0"
 CARD_STATIC_URL = "/deyecloud/frontend"
 CARD_MODULE_URL = (
     f"{CARD_STATIC_URL}/deyecloud-energy-flow-card.js?v={CARD_VERSION}"
@@ -48,6 +48,7 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
         [StaticPathConfig(CARD_STATIC_URL, str(frontend_dir), False)]
     )
     add_extra_js_url(hass, CARD_MODULE_URL)
+    add_extra_js_url(hass, f"{CARD_STATIC_URL}/deyecloud-tou-card.js?v={CARD_VERSION}")
     domain_data[DATA_FRONTEND_MODULE_URL] = CARD_MODULE_URL
     _LOGGER.info(
         "Registered bundled DeyeCloud Energy Flow card resource: %s",
