@@ -3,19 +3,19 @@
     "step": {
       "user": {
         "title": "Conectar con DeyeCloud",
-        "description": "Las lecturas en vivo se actualizan en el ciclo principal. Los demás grupos se consultan cuando corresponde. Aumentar los intervalos reduce las solicitudes a Deye Cloud. El control remoto permite modificar ajustes reales del inversor.",
+        "description": "Los datos en vivo se actualizan en el ciclo principal. Los demás grupos se consultan cuando corresponde. Los intervalos mayores reducen las solicitudes a la API de Deye Cloud. El control remoto puede modificar ajustes reales del inversor.",
         "data": {
           "username": "Usuario o correo electrónico",
           "password": "Contraseña",
-          "app_id": "App ID",
-          "app_secret": "App Secret",
-          "base_url": "URL base",
-          "start_month": "Mes de inicio",
+          "app_id": "ID de aplicación",
+          "app_secret": "Secreto de aplicación",
+          "base_url": "URL de la API",
+          "start_month": "Mes inicial",
           "company_id": "ID de empresa (opcional)",
-          "card_language": "Idioma de la tarjeta",
+          "card_language": "Idioma de las tarjetas",
           "scan_interval": "Actualización de datos en vivo (minutos)",
-          "enable_control": "Activar control remoto (cambia los ajustes reales del inversor)",
-          "station_list_interval": "Descubrir estaciones (minutos)",
+          "enable_control": "Activar control remoto (modifica ajustes reales del inversor)",
+          "station_list_interval": "Descubrir plantas (minutos)",
           "device_readings_interval": "Lecturas del inversor (minutos)",
           "daily_history_interval": "Totales de energía de hoy (minutos)",
           "history_interval": "Historial completo (minutos)",
@@ -27,28 +27,28 @@
       }
     },
     "error": {
-      "auth_failed": "Error de autenticación. Revisa el usuario/correo, la contraseña, el App ID, el App Secret y la URL base.",
-      "no_stations_found": "Autenticación correcta, pero no hay plantas accesibles. Las cuentas de instalador deben indicar un ID de empresa válido.",
-      "invalid_base_url": "Utiliza una URL HTTPS oficial de la API de desarrolladores de Deye Cloud para tu región."
+      "auth_failed": "Error de autenticación. Comprueba el usuario/correo, contraseña, ID y secreto de la aplicación y URL de la API.",
+      "no_stations_found": "Autenticación correcta, pero no hay plantas accesibles. Las cuentas de instalador necesitan un ID de empresa válido.",
+      "invalid_base_url": "Utiliza la URL HTTPS oficial de la API de Deye Cloud correspondiente a tu región."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Configurar DeyeCloud",
-        "description": "Las lecturas en vivo se actualizan en el ciclo principal. Los demás grupos se consultan cuando corresponde. Aumentar los intervalos reduce las solicitudes a Deye Cloud. El control remoto permite modificar ajustes reales del inversor.",
+        "description": "Los datos en vivo se actualizan en el ciclo principal. Los demás grupos se consultan cuando corresponde. Los intervalos mayores reducen las solicitudes a la API de Deye Cloud. El control remoto puede modificar ajustes reales del inversor.",
         "data": {
           "username": "Usuario o correo electrónico",
           "password": "Contraseña",
-          "app_id": "App ID",
-          "app_secret": "App Secret",
-          "base_url": "URL base",
-          "start_month": "Mes de inicio",
+          "app_id": "ID de aplicación",
+          "app_secret": "Secreto de aplicación",
+          "base_url": "URL de la API",
+          "start_month": "Mes inicial",
           "company_id": "ID de empresa (opcional)",
-          "card_language": "Idioma de la tarjeta",
+          "card_language": "Idioma de las tarjetas",
           "scan_interval": "Actualización de datos en vivo (minutos)",
-          "enable_control": "Activar control remoto (cambia los ajustes reales del inversor)",
-          "station_list_interval": "Descubrir estaciones (minutos)",
+          "enable_control": "Activar control remoto (modifica ajustes reales del inversor)",
+          "station_list_interval": "Descubrir plantas (minutos)",
           "device_readings_interval": "Lecturas del inversor (minutos)",
           "daily_history_interval": "Totales de energía de hoy (minutos)",
           "history_interval": "Historial completo (minutos)",
@@ -60,9 +60,9 @@
       }
     },
     "error": {
-      "auth_failed": "Error de autenticación. Revisa el usuario/correo, la contraseña, el App ID, el App Secret y la URL base.",
-      "no_stations_found": "Autenticación correcta, pero no hay plantas accesibles. Las cuentas de instalador deben indicar un ID de empresa válido.",
-      "invalid_base_url": "Utiliza una URL HTTPS oficial de la API de desarrolladores de Deye Cloud para tu región."
+      "auth_failed": "Error de autenticación. Comprueba el usuario/correo, contraseña, ID y secreto de la aplicación y URL de la API.",
+      "no_stations_found": "Autenticación correcta, pero no hay plantas accesibles. Las cuentas de instalador necesitan un ID de empresa válido.",
+      "invalid_base_url": "Utiliza la URL HTTPS oficial de la API de Deye Cloud correspondiente a tu región."
     }
   }
 }
