@@ -1,0 +1,68 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connexion à DeyeCloud",
+        "description": "Les données en temps réel sont actualisées selon l’intervalle principal. Les autres groupes sont actualisés lorsque nécessaire. Des intervalles plus longs réduisent les appels à l’API Deye Cloud. Le contrôle à distance peut modifier les réglages réels de l’onduleur.",
+        "data": {
+          "username": "Nom d’utilisateur ou e-mail",
+          "password": "Mot de passe",
+          "app_id": "ID de l’application",
+          "app_secret": "Secret de l’application",
+          "base_url": "URL de l’API",
+          "start_month": "Mois de début",
+          "company_id": "ID de l’entreprise (facultatif)",
+          "card_language": "Langue des cartes",
+          "scan_interval": "Actualisation en temps réel (minutes)",
+          "enable_control": "Activer le contrôle à distance (modifie les réglages réels de l’onduleur)",
+          "station_list_interval": "Recherche des installations (minutes)",
+          "device_readings_interval": "Relevés de l’onduleur (minutes)",
+          "daily_history_interval": "Totaux énergétiques du jour (minutes)",
+          "history_interval": "Historique complet (minutes)",
+          "current_month_interval": "Totaux du mois en cours (minutes)",
+          "device_list_interval": "Recherche des appareils (minutes)",
+          "optimizer_interval": "Données des optimiseurs (minutes)",
+          "settings_interval": "Lecture des réglages de l’onduleur (minutes)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Échec de l’authentification. Vérifiez le nom d’utilisateur, le mot de passe, l’ID et le secret de l’application ainsi que l’URL de l’API.",
+      "no_stations_found": "Authentification réussie, mais aucune installation accessible. Les comptes d’installateur doivent fournir un ID d’entreprise valide.",
+      "invalid_base_url": "Utilisez l’URL HTTPS officielle de l’API Deye Cloud pour votre région."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurer DeyeCloud",
+        "description": "Les données en temps réel sont actualisées selon l’intervalle principal. Les autres groupes sont actualisés lorsque nécessaire. Des intervalles plus longs réduisent les appels à l’API Deye Cloud. Le contrôle à distance peut modifier les réglages réels de l’onduleur.",
+        "data": {
+          "username": "Nom d’utilisateur ou e-mail",
+          "password": "Mot de passe",
+          "app_id": "ID de l’application",
+          "app_secret": "Secret de l’application",
+          "base_url": "URL de l’API",
+          "start_month": "Mois de début",
+          "company_id": "ID de l’entreprise (facultatif)",
+          "card_language": "Langue des cartes",
+          "scan_interval": "Actualisation en temps réel (minutes)",
+          "enable_control": "Activer le contrôle à distance (modifie les réglages réels de l’onduleur)",
+          "station_list_interval": "Recherche des installations (minutes)",
+          "device_readings_interval": "Relevés de l’onduleur (minutes)",
+          "daily_history_interval": "Totaux énergétiques du jour (minutes)",
+          "history_interval": "Historique complet (minutes)",
+          "current_month_interval": "Totaux du mois en cours (minutes)",
+          "device_list_interval": "Recherche des appareils (minutes)",
+          "optimizer_interval": "Données des optimiseurs (minutes)",
+          "settings_interval": "Lecture des réglages de l’onduleur (minutes)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Échec de l’authentification. Vérifiez le nom d’utilisateur, le mot de passe, l’ID et le secret de l’application ainsi que l’URL de l’API.",
+      "no_stations_found": "Authentification réussie, mais aucune installation accessible. Les comptes d’installateur doivent fournir un ID d’entreprise valide.",
+      "invalid_base_url": "Utilisez l’URL HTTPS officielle de l’API Deye Cloud pour votre région."
+    }
+  }
+}
