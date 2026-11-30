@@ -234,6 +234,14 @@
       "energy_pattern": {
         "name": "Priorité énergétique"
       }
+    },
+    "button": {
+      "solar_sell_enable": {
+        "name": "Activer l’exportation solaire"
+      },
+      "solar_sell_disable": {
+        "name": "Désactiver l’exportation solaire"
+      }
     }
   }
 }
