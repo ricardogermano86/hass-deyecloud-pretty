@@ -177,5 +177,31 @@
         }
       }
     }
+  },
+  "entity": {
+    "number": {
+      "tou_soc": {
+        "name": "SOC del periodo {slot}"
+      },
+      "tou_power": {
+        "name": "Potencia del periodo {slot}"
+      },
+      "tou_voltage": {
+        "name": "Tensión del periodo {slot}"
+      }
+    },
+    "time": {
+      "tou_time": {
+        "name": "Inicio del periodo {slot}"
+      }
+    },
+    "switch": {
+      "tou_grid_charge": {
+        "name": "Carga de red del periodo {slot}"
+      },
+      "tou_generation": {
+        "name": "Carga del generador del periodo {slot}"
+      }
+    }
   }
 }
