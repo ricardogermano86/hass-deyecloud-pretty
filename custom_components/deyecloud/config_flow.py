@@ -1,4 +1,5 @@
 from typing import Any
+from urllib.parse import urlsplit
 
 import voluptuous as vol
 
@@ -32,6 +33,33 @@ from .api import async_get_token
 
 DEFAULT_BASE_URL = "https://eu1-developer.deyecloud.com/v1.0"
 DEFAULT_START_MONTH = "2024-01"
+
+def _validate_deye_api_url(value: str) -> str:
+    """Never send credentials or bearer tokens to arbitrary HTTP servers."""
+    try:
+        parsed = urlsplit(value.strip())
+        hostname = (parsed.hostname or "").lower()
+        if (
+            parsed.scheme != "https"
+            or hostname not in {
+                "eu1-developer.deyecloud.com",
+                "us1-developer.deyecloud.com",
+                "india-developer.deyecloud.com",
+            }
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.port not in (None, 443)
+            or parsed.query
+            or parsed.fragment
+            or parsed.path.rstrip("/") != "/v1.0"
+        ):
+            raise ValueError("Invalid Deye Cloud API URL")
+    except ValueError as exc:
+        raise vol.Invalid(
+            "Use the official HTTPS Deye Cloud developer endpoint for your region"
+        ) from exc
+    return value.strip().rstrip("/")
+
 
 # Fields that affect authentication/station access. Changing only the start
 # month or polling interval must not require a round trip to DeyeCloud.
@@ -69,7 +97,7 @@ def _data_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
         vol.Required(
             CONF_BASE_URL,
             default=defaults.get(CONF_BASE_URL, DEFAULT_BASE_URL),
-        ): str,
+        ): _validate_deye_api_url,
         vol.Required(
             CONF_START_MONTH,
             default=defaults.get(CONF_START_MONTH, DEFAULT_START_MONTH),
