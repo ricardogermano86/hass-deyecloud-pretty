@@ -495,6 +495,21 @@ export function defineTouCard(adapter) {
       const changes = this._draft.size;
       let status = this._status;
       let error = this._error;
+      // Display the translated result of Deye Cloud's subsequent read-back,
+      // not a misleading generic "Saved" status after an accepted order.
+      if (!this._saving && changes === 0) {
+        const verification = this._hass.states[this._entityId]?.attributes?.tou_verification;
+        const messageKey = {
+          pending: "pending",
+          confirmed: "confirmed",
+          not_applied: "notApplied",
+          unverified: "unverified",
+        }[verification];
+        if (messageKey) {
+          status = this._t(messageKey);
+          error = verification === "not_applied" || verification === "unverified";
+        }
+      }
       if (!status && invalid.size) {
         status = invalid.values().next().value;
         error = true;
