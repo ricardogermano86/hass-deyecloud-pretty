@@ -68,7 +68,7 @@ def format_tou_update_items(slots: list[dict]) -> list[dict]:
         if not isinstance(slot, dict):
             raise ControlPayloadError(f"TOU slot {index} must be an object")
         raw = str(slot.get("time", "")).strip()
-        if re.fullmatch(r"\\d{4}", raw):
+        if re.fullmatch(r"\d{4}", raw):
             raw = f"{raw[:2]}:{raw[2:]}"
         try:
             normalized = normalize_time(raw)
