@@ -51,8 +51,7 @@ jobs:
           tou = (root / 'frontend/tou-card-core.js').read_text()
           for language in languages:
               assert f'  {language}: {{' in source, language
-              if language in ('en', 'pt', 'es', 'fr', 'de'):
-                  assert f'  {language}: {{' in tou, language
+              assert f'  {language}: {{' in tou, language
           for name, minimum in [('icon.png', 128), ('icon@2x.png', 256),
                                  ('logo.png', 256), ('logo@2x.png', 512)]:
               path = root / 'brand' / name
