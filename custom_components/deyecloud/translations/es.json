@@ -64,5 +64,118 @@
       "no_stations_found": "Autenticación correcta, pero no hay plantas accesibles. Las cuentas de instalador necesitan un ID de empresa válido.",
       "invalid_base_url": "Utiliza la URL HTTPS oficial de la API de Deye Cloud correspondiente a tu región."
     }
+  },
+  "services": {
+    "set_time_of_use": {
+      "name": "Definir horario de uso",
+      "description": "Sustituye los seis periodos del inversor y activa o desactiva el horario. Requiere control remoto.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de serie del inversor"
+        },
+        "enabled": {
+          "name": "Activado"
+        },
+        "days": {
+          "name": "Días"
+        },
+        "slots": {
+          "name": "Periodos"
+        }
+      }
+    },
+    "set_battery_strategy": {
+      "name": "Definir estrategia de batería",
+      "description": "Aplica una estrategia que sustituye los seis periodos horarios. Requiere control remoto.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de serie del inversor"
+        },
+        "strategy": {
+          "name": "Estrategia"
+        },
+        "confirm_schedule_overwrite": {
+          "name": "Confirmar sobrescritura de los seis periodos"
+        },
+        "target_soc": {
+          "name": "SOC objetivo"
+        },
+        "power": {
+          "name": "Potencia"
+        },
+        "work_mode": {
+          "name": "Modo de funcionamiento"
+        }
+      }
+    },
+    "read_settings": {
+      "name": "Leer ajustes",
+      "description": "Lee los ajustes del inversor, incluidos los registros y valores disponibles.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de serie del inversor"
+        }
+      }
+    },
+    "set_tou_schedule": {
+      "name": "Actualizar periodos horarios",
+      "description": "Actualiza solo los campos indicados de los seis periodos y conserva los demás.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de serie del inversor"
+        },
+        "slots": {
+          "name": "Seis periodos"
+        }
+      }
+    },
+    "set_tou_days": {
+      "name": "Definir días del horario",
+      "description": "Activa o desactiva el horario en los días seleccionados.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de serie del inversor"
+        },
+        "enabled": {
+          "name": "Activado"
+        },
+        "days": {
+          "name": "Días"
+        }
+      }
+    },
+    "set_grid_peak_shaving": {
+      "name": "Limitación de picos de red",
+      "description": "Activa la limitación de picos y establece opcionalmente el límite en vatios.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de serie del inversor"
+        },
+        "enabled": {
+          "name": "Activado"
+        },
+        "power": {
+          "name": "Límite (W)"
+        }
+      }
+    }
   }
 }
