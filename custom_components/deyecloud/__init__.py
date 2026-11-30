@@ -11,7 +11,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import CONF_ENABLE_CONTROL, DOMAIN
+from .const import CONF_ENABLE_CONTROL, DOMAIN, POLLING_DEFAULTS
 from .control import DeyeCloudControlError, DeyeCloudController
 from .control_entity import control_inverters
 from .sensor import DeyeCloudCoordinator
@@ -105,7 +105,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         _schedule_refresh()
         entry.async_on_unload(
-            async_track_time_interval(hass, _schedule_refresh, SETTINGS_REFRESH_INTERVAL)
+            async_track_time_interval(hass, _schedule_refresh, timedelta(minutes=max(15, int(entry.data.get('settings_interval', POLLING_DEFAULTS['settings_interval'])))))
         )
 
     return True
