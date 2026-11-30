@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">DeyeCloud Pretty</title>
+<desc id="desc">Solar array, sun, cloud, inverter and energy flow on a navy rounded-square background with DeyeCloud Pretty lettering.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b263e"/><stop offset="1" stop-color="#031322"/></linearGradient>
+ <linearGradient id="sun" x2=".8" y2="1"><stop stop-color="#ffe878"/><stop offset="1" stop-color="#ffab05"/></linearGradient>
+ <linearGradient id="solar" x2="1" y2="1"><stop stop-color="#6ceaff"/><stop offset=".45" stop-color="#08b5ec"/><stop offset="1" stop-color="#075da7"/></linearGradient>
+ <linearGradient id="teal" x2="1"><stop stop-color="#0bbdc8"/><stop offset="1" stop-color="#20e6bc"/></linearGradient>
+ <linearGradient id="metal" x2=".8" y2="1"><stop stop-color="#e4faff"/><stop offset="1" stop-color="#76bacc"/></linearGradient>
+ <linearGradient id="label" x2="1"><stop stop-color="#ffffff"/><stop offset=".62" stop-color="#6ee9ff"/><stop offset="1" stop-color="#00b6e8"/></linearGradient>
+ <filter id="glow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="7" y="7" width="498" height="498" rx="98" fill="url(#bg)" stroke="#175073" stroke-width="4"/>
+<circle cx="169" cy="174" r="63" fill="url(#sun)" filter="url(#glow)"/>
+<g fill="none" stroke="#ffd03c" stroke-width="9" stroke-linecap="round"><path d="M169 82v-19M103 106 88 90M78 171H58M107 239 92 254M235 109 250 94"/></g>
+<path d="M318 153c2-29 26-51 56-51 26 0 48 18 54 43 23-3 43 14 43 36s-18 40-40 40H329c-25 0-45-18-45-41 0-22 16-39 34-40z" fill="#0876a5" stroke="#77e9ff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M105 318C34 293 71 233 124 220" fill="none" stroke="url(#teal)" stroke-width="11" stroke-linecap="round" opacity=".82"/>
+<path d="M400 227c73 44 14 104-31 114" fill="none" stroke="url(#teal)" stroke-width="10" stroke-linecap="round" opacity=".9"/>
+<g fill="url(#solar)" stroke="#8ff1ff" stroke-width="3" stroke-linejoin="round">
+<path d="M178 174h87l-30 52h-87z"/><path d="M275 174h79l-29 52h-80z"/><path d="M364 174h63l-28 52h-64z"/>
+<path d="M145 236h85l-30 55h-90z"/><path d="M240 236h81l-28 55h-83z"/><path d="M331 236h64l-29 55h-64z"/>
+</g>
+<g fill="none" stroke-width="8" stroke-linecap="round"><path d="M151 296v44q0 12 13 12h40" stroke="#ffd140"/><path d="M375 296v44q0 12-13 12h-43" stroke="#15ddc2"/></g>
+<rect x="205" y="317" width="114" height="102" rx="21" fill="url(#metal)" stroke="#a8f4ff" stroke-width="4"/>
+<path d="m268 332-31 43h24l-13 33 33-46h-23z" fill="#00677e"/>
+<rect x="225" y="398" width="75" height="12" rx="6" fill="#07243b"/><rect x="251" y="401" width="23" height="6" rx="3" fill="#00e8d0"/>
+<text x="256" y="461" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="750" font-size="33" letter-spacing="-1.1" fill="url(#label)">DeyeCloud</text>
+<text x="256" y="492" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="26" fill="#ffc638">Pretty</text>
+</svg>

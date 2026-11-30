@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Kết nối DeyeCloud",
-        "description": "Nhập thông tin DeyeCloud OpenAPI.",
+        "description": "Dữ liệu trực tiếp được cập nhật theo chu kỳ chính. Các nhóm dữ liệu khác chỉ được tải khi đến hạn. Tăng thời gian cập nhật giúp giảm số yêu cầu tới Deye Cloud. Điều khiển từ xa có thể thay đổi cài đặt thực của bộ biến tần.",
         "data": {
           "username": "Tên đăng nhập hoặc email",
           "password": "Mật khẩu",
@@ -13,8 +13,16 @@
           "start_month": "Tháng bắt đầu",
           "company_id": "Company ID (không bắt buộc)",
           "card_language": "Ngôn ngữ thẻ",
-          "scan_interval": "Chu kỳ cập nhật (phút)",
-          "enable_control": "Bật điều khiển từ xa (thay đổi cài đặt thật của inverter)"
+          "scan_interval": "Làm mới dữ liệu trực tiếp (phút)",
+          "enable_control": "Bật điều khiển từ xa (thay đổi cài đặt thật của inverter)",
+          "station_list_interval": "Phát hiện trạm (phút)",
+          "device_readings_interval": "Đọc dữ liệu bộ biến tần (phút)",
+          "daily_history_interval": "Tổng điện năng hôm nay (phút)",
+          "history_interval": "Lịch sử đầy đủ (phút)",
+          "current_month_interval": "Tổng tháng hiện tại (phút)",
+          "device_list_interval": "Phát hiện thiết bị (phút)",
+          "optimizer_interval": "Dữ liệu bộ tối ưu (phút)",
+          "settings_interval": "Đọc lại cài đặt bộ biến tần (phút)"
         }
       }
     },
@@ -27,7 +35,7 @@
     "step": {
       "init": {
         "title": "Cấu hình DeyeCloud",
-        "description": "Cập nhật thông tin DeyeCloud OpenAPI, ngôn ngữ thẻ và chu kỳ cập nhật. Tăng chu kỳ nếu vượt hạn mức API của DeyeCloud.",
+        "description": "Dữ liệu trực tiếp được cập nhật theo chu kỳ chính. Các nhóm dữ liệu khác chỉ được tải khi đến hạn. Tăng thời gian cập nhật giúp giảm số yêu cầu tới Deye Cloud. Điều khiển từ xa có thể thay đổi cài đặt thực của bộ biến tần.",
         "data": {
           "username": "Tên đăng nhập hoặc email",
           "password": "Mật khẩu",
@@ -37,8 +45,16 @@
           "start_month": "Tháng bắt đầu",
           "company_id": "Company ID (không bắt buộc)",
           "card_language": "Ngôn ngữ thẻ",
-          "scan_interval": "Chu kỳ cập nhật (phút)",
-          "enable_control": "Bật điều khiển từ xa (thay đổi cài đặt thật của inverter)"
+          "scan_interval": "Làm mới dữ liệu trực tiếp (phút)",
+          "enable_control": "Bật điều khiển từ xa (thay đổi cài đặt thật của inverter)",
+          "station_list_interval": "Phát hiện trạm (phút)",
+          "device_readings_interval": "Đọc dữ liệu bộ biến tần (phút)",
+          "daily_history_interval": "Tổng điện năng hôm nay (phút)",
+          "history_interval": "Lịch sử đầy đủ (phút)",
+          "current_month_interval": "Tổng tháng hiện tại (phút)",
+          "device_list_interval": "Phát hiện thiết bị (phút)",
+          "optimizer_interval": "Dữ liệu bộ tối ưu (phút)",
+          "settings_interval": "Đọc lại cài đặt bộ biến tần (phút)"
         }
       }
     },

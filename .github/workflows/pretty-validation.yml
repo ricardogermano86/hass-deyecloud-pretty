@@ -19,6 +19,18 @@ jobs:
       - run: node --check custom_components/deyecloud/frontend/deyecloud-energy-flow-card.js
       - run: node --check custom_components/deyecloud/frontend/deyecloud-tou-card.js
       - run: node --check custom_components/deyecloud/frontend/tou-card-core.js
+      - run: |
+          python - <<'PY'
+          import json, pathlib, xml.etree.ElementTree as ET
+          root = pathlib.Path('custom_components/deyecloud')
+          for path in (root / 'translations').glob('*.json'):
+              data = json.loads(path.read_text())
+              for step in (data['config']['step']['user'], data['options']['step']['init']):
+                  assert 'station_list_interval' in step['data'], path
+                  assert 'settings_interval' in step['data'], path
+          for path in [root / 'icon.svg', root / 'brand' / 'icon.svg', root / 'brand' / 'logo.svg', pathlib.Path('brand/icon.svg'), pathlib.Path('brand/logo.svg')]:
+              ET.parse(path)
+          PY
       - run: python -m compileall -q custom_components/deyecloud
       - run: python -m unittest discover -s tests -p 'test_*.py'
       - run: |

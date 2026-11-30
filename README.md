@@ -296,3 +296,10 @@ The existing **Configure** screen now exposes independent polling intervals (min
 With **Enable Remote Control** active, the inverter now exposes six sets of HA **number**, **time** and **switch** entities for Time of Use (SOC, power, start time, grid and generator charging; voltage where supported). Each write uses a full read/merge/write to preserve the rest of the schedule. The TOU card now distinguishes an undiscovered switch from an unread schedule. If controls are disabled, enable them in Configure and reload; if schedules remain empty, inspect logs for /config/tou errors.
 
 Today's energy counters can fall back to the Deye `/device/latest` counters when station history is missing, including month-end. Only stations with a missing or placeholder daily total use this fallback. Verify against the official Deye Cloud app before relying on long-term HA Energy statistics.
+
+
+## Branding and refresh configuration
+
+The bundled `brand/icon.svg` and `brand/logo.svg` carry the **DeyeCloud Pretty** solar/inverter identity. The SVG artwork is designed to work at different sizes; older PNG assets remain in the repository for compatibility until equivalent raster assets are reviewed.
+
+The Configure screen labels the live coordinator refresh separately from slower data-tier refreshes. The live interval is the scheduling tick: for instance, a five-minute device interval with a three-minute coordinator runs at the next tick, typically every six minutes. Increasing refresh times helps reduce API usage. Remote control does not become active unless explicitly enabled.
