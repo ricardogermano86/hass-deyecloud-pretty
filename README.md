@@ -322,3 +322,21 @@ measurements corroborate the net power magnitude (within tolerance). This can
 clarify scenarios where the inverter imports enough energy to power the home
 and charge the battery with little solar production. The integration does not
 change any inverter charging controls.
+
+## v2.8.7 — Full UI localization and refreshed Home Assistant branding
+
+DeyeCloud Pretty now supports **English, Portuguese (Portugal), Spanish, French,
+German, Russian and Vietnamese**. Select the integration's **Card language**
+in **Settings → Devices & services → DeyeCloud Pretty → Configure**, or choose
+**Home Assistant** to use your interface language. The energy flow card and
+six-slot Time of Use card support PT/ES/FR/DE and existing languages. The
+configuration/options fields, supported control entity labels and Home Assistant
+action labels are translated without changing existing entity unique IDs.
+
+Both **SVG and PNG** brand assets are bundled in
+`custom_components/deyecloud/brand/` (including high-resolution @2x PNGs).
+They depict the DeyeCloud Pretty solar/cloud/inverter logo. Home Assistant
+2026.3+ can serve local integration brands, but **HACS Marketplace may cache or
+source icons from a separate catalog/CDN**; updating local assets does not
+guarantee an immediate HACS listing refresh. After installing, restart Home
+Assistant and refresh the browser cache to reload local branding.
