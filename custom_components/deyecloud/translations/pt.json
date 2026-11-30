@@ -1,0 +1,68 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ligar ao DeyeCloud",
+        "description": "Os dados em tempo real são atualizados no ciclo principal. Os restantes grupos são consultados quando necessário. Intervalos maiores reduzem os pedidos à API Deye Cloud. O controlo remoto pode alterar as definições reais do inversor.",
+        "data": {
+          "username": "Nome de utilizador ou email",
+          "password": "Palavra-passe",
+          "app_id": "ID da aplicação",
+          "app_secret": "Segredo da aplicação",
+          "base_url": "URL da API",
+          "start_month": "Mês inicial",
+          "company_id": "ID da empresa (opcional)",
+          "card_language": "Idioma dos cartões",
+          "scan_interval": "Atualização de dados em tempo real (minutos)",
+          "enable_control": "Ativar controlo remoto (altera definições reais do inversor)",
+          "station_list_interval": "Pesquisa de instalações (minutos)",
+          "device_readings_interval": "Leituras do inversor (minutos)",
+          "daily_history_interval": "Energia total de hoje (minutos)",
+          "history_interval": "Histórico completo (minutos)",
+          "current_month_interval": "Totais do mês atual (minutos)",
+          "device_list_interval": "Pesquisa de dispositivos (minutos)",
+          "optimizer_interval": "Dados dos otimizadores (minutos)",
+          "settings_interval": "Leitura das definições do inversor (minutos)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Falha na autenticação. Verifique o utilizador/email, palavra-passe, ID e segredo da aplicação e URL da API.",
+      "no_stations_found": "Autenticação efetuada, mas não existem instalações acessíveis. As contas de instalador precisam de um ID da empresa válido.",
+      "invalid_base_url": "Utilize um endereço HTTPS oficial da API Deye Cloud para a sua região."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurar DeyeCloud",
+        "description": "Os dados em tempo real são atualizados no ciclo principal. Os restantes grupos são consultados quando necessário. Intervalos maiores reduzem os pedidos à API Deye Cloud. O controlo remoto pode alterar as definições reais do inversor.",
+        "data": {
+          "username": "Nome de utilizador ou email",
+          "password": "Palavra-passe",
+          "app_id": "ID da aplicação",
+          "app_secret": "Segredo da aplicação",
+          "base_url": "URL da API",
+          "start_month": "Mês inicial",
+          "company_id": "ID da empresa (opcional)",
+          "card_language": "Idioma dos cartões",
+          "scan_interval": "Atualização de dados em tempo real (minutos)",
+          "enable_control": "Ativar controlo remoto (altera definições reais do inversor)",
+          "station_list_interval": "Pesquisa de instalações (minutos)",
+          "device_readings_interval": "Leituras do inversor (minutos)",
+          "daily_history_interval": "Energia total de hoje (minutos)",
+          "history_interval": "Histórico completo (minutos)",
+          "current_month_interval": "Totais do mês atual (minutos)",
+          "device_list_interval": "Pesquisa de dispositivos (minutos)",
+          "optimizer_interval": "Dados dos otimizadores (minutos)",
+          "settings_interval": "Leitura das definições do inversor (minutos)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Falha na autenticação. Verifique o utilizador/email, palavra-passe, ID e segredo da aplicação e URL da API.",
+      "no_stations_found": "Autenticação efetuada, mas não existem instalações acessíveis. As contas de instalador precisam de um ID da empresa válido.",
+      "invalid_base_url": "Utilize um endereço HTTPS oficial da API Deye Cloud para a sua região."
+    }
+  }
+}
