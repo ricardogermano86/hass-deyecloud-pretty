@@ -64,5 +64,31 @@
       "no_stations_found": "Аутентификация выполнена, но доступные станции не найдены. Для учетной записи установщика необходимо указать корректный Company ID.",
       "invalid_base_url": "Используйте официальный HTTPS-адрес API разработчика Deye Cloud для вашего региона."
     }
+  },
+  "entity": {
+    "number": {
+      "tou_soc": {
+        "name": "SOC периода {slot}"
+      },
+      "tou_power": {
+        "name": "Мощность периода {slot}"
+      },
+      "tou_voltage": {
+        "name": "Напряжение периода {slot}"
+      }
+    },
+    "time": {
+      "tou_time": {
+        "name": "Начало периода {slot}"
+      }
+    },
+    "switch": {
+      "tou_grid_charge": {
+        "name": "Заряд от сети периода {slot}"
+      },
+      "tou_generation": {
+        "name": "Заряд от генератора периода {slot}"
+      }
+    }
   }
 }
