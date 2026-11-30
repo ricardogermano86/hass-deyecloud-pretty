@@ -64,5 +64,118 @@
       "no_stations_found": "Authentification réussie, mais aucune installation accessible. Les comptes d’installateur doivent fournir un ID d’entreprise valide.",
       "invalid_base_url": "Utilisez l’URL HTTPS officielle de l’API Deye Cloud pour votre région."
     }
+  },
+  "services": {
+    "set_time_of_use": {
+      "name": "Définir les plages horaires",
+      "description": "Remplace les six plages de l’onduleur et active ou désactive le programme. Nécessite le contrôle à distance.",
+      "fields": {
+        "device_id": {
+          "name": "Onduleur"
+        },
+        "device_sn": {
+          "name": "Numéro de série de l’onduleur"
+        },
+        "enabled": {
+          "name": "Activé"
+        },
+        "days": {
+          "name": "Jours"
+        },
+        "slots": {
+          "name": "Plages"
+        }
+      }
+    },
+    "set_battery_strategy": {
+      "name": "Définir la stratégie batterie",
+      "description": "Applique une stratégie qui remplace les six plages horaires. Nécessite le contrôle à distance.",
+      "fields": {
+        "device_id": {
+          "name": "Onduleur"
+        },
+        "device_sn": {
+          "name": "Numéro de série de l’onduleur"
+        },
+        "strategy": {
+          "name": "Stratégie"
+        },
+        "confirm_schedule_overwrite": {
+          "name": "Confirmer le remplacement des six plages"
+        },
+        "target_soc": {
+          "name": "SOC cible"
+        },
+        "power": {
+          "name": "Puissance"
+        },
+        "work_mode": {
+          "name": "Mode de fonctionnement"
+        }
+      }
+    },
+    "read_settings": {
+      "name": "Lire les réglages",
+      "description": "Lit les réglages de l’onduleur et renvoie les registres et valeurs disponibles.",
+      "fields": {
+        "device_id": {
+          "name": "Onduleur"
+        },
+        "device_sn": {
+          "name": "Numéro de série de l’onduleur"
+        }
+      }
+    },
+    "set_tou_schedule": {
+      "name": "Modifier les plages horaires",
+      "description": "Met à jour les champs indiqués des six plages en conservant les autres.",
+      "fields": {
+        "device_id": {
+          "name": "Onduleur"
+        },
+        "device_sn": {
+          "name": "Numéro de série de l’onduleur"
+        },
+        "slots": {
+          "name": "Six plages"
+        }
+      }
+    },
+    "set_tou_days": {
+      "name": "Définir les jours des plages horaires",
+      "description": "Active ou désactive les plages horaires pour les jours sélectionnés.",
+      "fields": {
+        "device_id": {
+          "name": "Onduleur"
+        },
+        "device_sn": {
+          "name": "Numéro de série de l’onduleur"
+        },
+        "enabled": {
+          "name": "Activé"
+        },
+        "days": {
+          "name": "Jours"
+        }
+      }
+    },
+    "set_grid_peak_shaving": {
+      "name": "Limitation des pointes réseau",
+      "description": "Active la limitation de pointe et définit éventuellement une limite en watts.",
+      "fields": {
+        "device_id": {
+          "name": "Onduleur"
+        },
+        "device_sn": {
+          "name": "Numéro de série de l’onduleur"
+        },
+        "enabled": {
+          "name": "Activé"
+        },
+        "power": {
+          "name": "Limite (W)"
+        }
+      }
+    }
   }
 }
