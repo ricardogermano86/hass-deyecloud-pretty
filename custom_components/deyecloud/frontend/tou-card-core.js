@@ -531,7 +531,7 @@ export function defineTouCard(adapter) {
           });
           done++;
         }
-        this._status = "Saved";
+        this._status = "Submitted — awaiting Deye Cloud read-back";
       } catch (err) {
         this._status = `${err?.message || "Write failed"}${done ? ` (${done} of ${steps.length} saved)` : ""}`;
         this._error = true;
@@ -541,7 +541,7 @@ export function defineTouCard(adapter) {
       }
       if (!this._error) {
         setTimeout(() => {
-          if (this._status === "Saved") {
+          if (this._status === "Submitted — awaiting Deye Cloud read-back") {
             this._status = "";
             this._sync();
           }
