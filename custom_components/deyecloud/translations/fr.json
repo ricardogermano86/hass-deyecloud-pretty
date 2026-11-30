@@ -177,5 +177,31 @@
         }
       }
     }
+  },
+  "entity": {
+    "number": {
+      "tou_soc": {
+        "name": "SOC de la plage {slot}"
+      },
+      "tou_power": {
+        "name": "Puissance de la plage {slot}"
+      },
+      "tou_voltage": {
+        "name": "Tension de la plage {slot}"
+      }
+    },
+    "time": {
+      "tou_time": {
+        "name": "Début de la plage {slot}"
+      }
+    },
+    "switch": {
+      "tou_grid_charge": {
+        "name": "Charge réseau de la plage {slot}"
+      },
+      "tou_generation": {
+        "name": "Charge générateur de la plage {slot}"
+      }
+    }
   }
 }
