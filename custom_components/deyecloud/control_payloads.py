@@ -52,6 +52,39 @@ def normalize_time(value) -> str:
     return text
 
 
+
+def format_tou_update_items(slots: list[dict]) -> list[dict]:
+    """Build /order/sys/tou/update items without changing unrelated fields.
+
+    Deye's /config/tou returns HHMM, whereas /order/sys/tou/update
+    strictly requires HH:mm. Normalize all SIX records, not only edited ones.
+    The input/cached records are never mutated.
+    """
+    if len(slots) != TOU_SLOT_COUNT:
+        raise ControlPayloadError("Time Of Use requires exactly six slots")
+    result = []
+    previous_minute = -1
+    for index, slot in enumerate(slots, 1):
+        if not isinstance(slot, dict):
+            raise ControlPayloadError(f"TOU slot {index} must be an object")
+        raw = str(slot.get("time", "")).strip()
+        if re.fullmatch(r"\\d{4}", raw):
+            raw = f"{raw[:2]}:{raw[2:]}"
+        try:
+            normalized = normalize_time(raw)
+        except (ValueError, TypeError) as exc:
+            raise ControlPayloadError(f"Invalid TOU time in slot {index}: {raw!r}") from exc
+        hh, mm = map(int, normalized.split(":"))
+        minute = hh * 60 + mm
+        if mm % 5:
+            raise ControlPayloadError(f"TOU slot {index} must start at a 5-minute boundary")
+        if minute <= previous_minute:
+            raise ControlPayloadError("TOU slot start times must be strictly increasing")
+        previous_minute = minute
+        result.append({**slot, "time": normalized})
+    return result
+
+
 def _int_in_range(name: str, value, low: int, high: int) -> int:
     try:
         number = int(value)
