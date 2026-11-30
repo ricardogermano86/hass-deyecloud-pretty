@@ -241,7 +241,7 @@ class DeyeSolarSellButton(ButtonEntity):
                 self._company_id,
             )
 
-            await async_control_solar_sell(
+            result = await async_control_solar_sell(
                 session,
                 token,
                 self._base_url,
@@ -249,11 +249,20 @@ class DeyeSolarSellButton(ButtonEntity):
                 self._is_enable,
             )
 
+            # HTTP 200 does not mean the inverter accepted the command.
+            if not isinstance(result, dict) or result.get("success") is False:
+                from homeassistant.exceptions import HomeAssistantError
+                raise HomeAssistantError(
+                    "DeyeCloud rejected Solar Sell: "
+                    + str(result.get("msg") or result.get("code") or "invalid API reply")
+                    if isinstance(result, dict) else "DeyeCloud returned an invalid reply"
+                )
             _LOGGER.info(
-                "Solar Sell %s command sent for device %s",
+                "Solar Sell %s command submitted for device %s",
                 "enable" if self._is_enable else "disable",
                 self._device_sn,
             )
 
         except Exception as exc:
             _LOGGER.error("Failed to press button %s: %s", self.name, exc)
+            raise
