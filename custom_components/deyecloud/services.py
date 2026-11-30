@@ -18,6 +18,9 @@ from .control_payloads import (
 )
 
 SERVICE_SET_TIME_OF_USE = "set_time_of_use"
+SERVICE_SET_TOU_SCHEDULE = "set_tou_schedule"
+SERVICE_SET_TOU_DAYS = "set_tou_days"
+SERVICE_SET_GRID_PEAK_SHAVING = "set_grid_peak_shaving"
 SERVICE_SET_BATTERY_STRATEGY = "set_battery_strategy"
 SERVICE_READ_SETTINGS = "read_settings"
 
@@ -40,6 +43,37 @@ SET_TIME_OF_USE_SCHEMA = vol.Schema({
     vol.Optional("days"): vol.All(cv.ensure_list, [vol.In(WEEK_DAYS)]),
     vol.Required("slots"): vol.All(cv.ensure_list, [_SLOT]),
 })
+
+
+# Partial updates preserve untouched fields in the other five TOU slots.
+_TOU_SLOT_PATCH = vol.Schema({
+    vol.Optional("time"): cv.string,
+    vol.Optional("power"): vol.All(vol.Coerce(int), vol.Range(min=0)),
+    vol.Optional("batt"): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
+    vol.Optional("voltage"): vol.Coerce(int),
+    vol.Optional("grid_charge"): cv.boolean,
+    vol.Optional("gen"): cv.boolean,
+    vol.Optional("sell"): cv.boolean,
+})
+SET_TOU_SCHEDULE_SCHEMA = vol.Schema({
+    **_TARGET,
+    vol.Required("slots"): vol.All(cv.ensure_list, [_TOU_SLOT_PATCH], vol.Length(min=6, max=6)),
+})
+SET_TOU_DAYS_SCHEMA = vol.Schema({
+    **_TARGET,
+    vol.Required("enabled"): cv.boolean,
+    vol.Optional("days"): vol.All(cv.ensure_list, [vol.In(WEEK_DAYS)]),
+})
+SET_GRID_PEAK_SHAVING_SCHEMA = vol.Schema({
+    **_TARGET,
+    vol.Required("enabled"): cv.boolean,
+    vol.Optional("power"): vol.All(vol.Coerce(int), vol.Range(min=0)),
+})
+_TOU_KEYS = {
+    "time": "time", "power": "power", "batt": "soc",
+    "voltage": "voltage", "grid_charge": "enableGridCharge",
+    "gen": "enableGeneration", "sell": "enableSell",
+}
 
 SET_BATTERY_STRATEGY_SCHEMA = vol.Schema({
     **_TARGET,
@@ -125,6 +159,48 @@ async def _async_read_settings(hass: HomeAssistant, call: ServiceCall) -> dict:
     return await entry_data["controller"].async_read_settings(sn)
 
 
+
+async def _async_set_tou_schedule(hass: HomeAssistant, call: ServiceCall) -> None:
+    entry_data, sn = _resolve_target(hass, call)
+    changes = []
+    for slot in call.data["slots"]:
+        patch = {_TOU_KEYS[k]: v for k, v in slot.items()}
+        if "time" in patch:
+            from .control_payloads import normalize_time
+            try:
+                patch["time"] = normalize_time(patch["time"])
+            except ControlPayloadError as exc:
+                raise ServiceValidationError(str(exc)) from exc
+            minute = int(patch["time"].split(":")[1])
+            if minute % 5:
+                raise ServiceValidationError("TOU slot times must be in 5-minute steps")
+        if "power" in patch and patch["power"] > entry_data["inverters"][sn]["max_power"]:
+            raise ServiceValidationError("TOU slot power exceeds inverter rated power")
+        changes.append(patch)
+    await entry_data["controller"].async_set_tou_slots(sn, changes)
+
+
+async def _async_set_tou_days(hass: HomeAssistant, call: ServiceCall) -> None:
+    entry_data, sn = _resolve_target(hass, call)
+    try:
+        days = normalize_days(call.data.get("days"))
+    except ControlPayloadError as exc:
+        raise ServiceValidationError(str(exc)) from exc
+    await entry_data["controller"].async_command(
+        "/order/sys/tou/switch",
+        {"deviceSn": sn, "action": "on" if call.data["enabled"] else "off", "days": days},
+    )
+    await entry_data["controller"].async_refresh_settings(sn)
+
+
+async def _async_set_grid_peak_shaving(hass: HomeAssistant, call: ServiceCall) -> None:
+    entry_data, sn = _resolve_target(hass, call)
+    payload = {"deviceSn": sn, "action": "on" if call.data["enabled"] else "off"}
+    if "power" in call.data:
+        payload["power"] = call.data["power"]
+    await entry_data["controller"].async_command("/order/gridPeakShaving/control", payload)
+
+
 def async_register_services(hass: HomeAssistant) -> None:
     """Register the DeyeCloud control services once per Home Assistant."""
     if hass.services.has_service(DOMAIN, SERVICE_SET_TIME_OF_USE):
@@ -154,4 +230,25 @@ def async_register_services(hass: HomeAssistant) -> None:
         read_settings,
         schema=READ_SETTINGS_SCHEMA,
         supports_response=SupportsResponse.ONLY,
+    )
+    async def set_tou_schedule(call: ServiceCall) -> None:
+        await _async_set_tou_schedule(hass, call)
+
+    async def set_tou_days(call: ServiceCall) -> None:
+        await _async_set_tou_days(hass, call)
+
+    async def set_grid_peak_shaving(call: ServiceCall) -> None:
+        await _async_set_grid_peak_shaving(hass, call)
+
+    hass.services.async_register(
+        DOMAIN, SERVICE_SET_TOU_SCHEDULE, set_tou_schedule,
+        schema=SET_TOU_SCHEDULE_SCHEMA,
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_SET_TOU_DAYS, set_tou_days,
+        schema=SET_TOU_DAYS_SCHEMA,
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_SET_GRID_PEAK_SHAVING, set_grid_peak_shaving,
+        schema=SET_GRID_PEAK_SHAVING_SCHEMA,
     )
