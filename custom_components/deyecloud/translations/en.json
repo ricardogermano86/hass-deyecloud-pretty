@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to DeyeCloud",
-        "description": "Enter your DeyeCloud OpenAPI credentials.",
+        "description": "Live readings run on the main refresh cycle. Slower data groups are refreshed only when due, at the next main cycle. Increasing intervals reduces Deye Cloud API requests. Remote control allows Home Assistant to change real inverter settings.",
         "data": {
           "username": "Username or email",
           "password": "Password",
@@ -13,8 +13,16 @@
           "start_month": "Start month",
           "company_id": "Company ID (optional)",
           "card_language": "Card language",
-          "scan_interval": "Update interval (minutes)",
-          "enable_control": "Enable remote control (changes real inverter settings)"
+          "scan_interval": "Live data refresh (minutes)",
+          "enable_control": "Enable remote control (changes real inverter settings)",
+          "station_list_interval": "Station discovery (minutes)",
+          "device_readings_interval": "Inverter readings (minutes)",
+          "daily_history_interval": "Today's energy totals (minutes)",
+          "history_interval": "Full historical totals (minutes)",
+          "current_month_interval": "Current-month totals (minutes)",
+          "device_list_interval": "Device discovery (minutes)",
+          "optimizer_interval": "Optimizer data (minutes)",
+          "settings_interval": "Inverter settings read-back (minutes)"
         }
       }
     },
@@ -27,7 +35,7 @@
     "step": {
       "init": {
         "title": "Configure DeyeCloud",
-        "description": "Update your DeyeCloud OpenAPI credentials, card language and polling interval. Increase the interval if DeyeCloud API quotas are reached.",
+        "description": "Live readings run on the main refresh cycle. Slower data groups are refreshed only when due, at the next main cycle. Increasing intervals reduces Deye Cloud API requests. Remote control allows Home Assistant to change real inverter settings.",
         "data": {
           "username": "Username or email",
           "password": "Password",
@@ -37,8 +45,16 @@
           "start_month": "Start month",
           "company_id": "Company ID (optional)",
           "card_language": "Card language",
-          "scan_interval": "Update interval (minutes)",
-          "enable_control": "Enable remote control (changes real inverter settings)"
+          "scan_interval": "Live data refresh (minutes)",
+          "enable_control": "Enable remote control (changes real inverter settings)",
+          "station_list_interval": "Station discovery (minutes)",
+          "device_readings_interval": "Inverter readings (minutes)",
+          "daily_history_interval": "Today's energy totals (minutes)",
+          "history_interval": "Full historical totals (minutes)",
+          "current_month_interval": "Current-month totals (minutes)",
+          "device_list_interval": "Device discovery (minutes)",
+          "optimizer_interval": "Optimizer data (minutes)",
+          "settings_interval": "Inverter settings read-back (minutes)"
         }
       }
     },
