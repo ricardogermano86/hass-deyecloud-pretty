@@ -64,5 +64,31 @@
       "no_stations_found": "Authentication succeeded, but no stations are accessible. Installer accounts must select a valid Company ID.",
       "invalid_base_url": "Use an official HTTPS Deye Cloud developer API URL for your region."
     }
+  },
+  "entity": {
+    "number": {
+      "tou_soc": {
+        "name": "TOU slot {slot} SOC"
+      },
+      "tou_power": {
+        "name": "TOU slot {slot} power"
+      },
+      "tou_voltage": {
+        "name": "TOU slot {slot} voltage"
+      }
+    },
+    "time": {
+      "tou_time": {
+        "name": "TOU slot {slot} start time"
+      }
+    },
+    "switch": {
+      "tou_grid_charge": {
+        "name": "TOU slot {slot} grid charging"
+      },
+      "tou_generation": {
+        "name": "TOU slot {slot} generator charging"
+      }
+    }
   }
 }
