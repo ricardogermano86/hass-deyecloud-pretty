@@ -234,6 +234,14 @@
       "energy_pattern": {
         "name": "Energiepriorität"
       }
+    },
+    "button": {
+      "solar_sell_enable": {
+        "name": "Solareinspeisung aktivieren"
+      },
+      "solar_sell_disable": {
+        "name": "Solareinspeisung deaktivieren"
+      }
     }
   }
 }
