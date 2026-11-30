@@ -5,6 +5,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .tou_entities import tou_switches
 from .const import DOMAIN
 from .control_entity import DeyeControlEntity
 
@@ -21,6 +22,8 @@ async def async_setup_entry(
         entities.append(DeyeGridChargeSwitch(entry_data, sn))
         entities.append(DeyeSolarSellSwitch(entry_data, sn))
         entities.append(DeyeTimeOfUseSwitch(entry_data, sn))
+    for sn in entry_data["inverters"]:
+        entities.extend(tou_switches(entry_data, sn))
     async_add_entities(entities)
 
 
