@@ -125,3 +125,81 @@ read_settings:
       name: Inverter serial
       selector:
         text:
+
+set_tou_schedule:
+  name: Update time of use slots
+  description: Safely update only the specified fields of six TOU slots, retaining every unmodified setting.
+  fields:
+    device_id:
+      name: Inverter
+      selector:
+        device:
+          integration: deyecloud
+    device_sn:
+      name: Inverter serial
+      selector:
+        text:
+    slots:
+      name: Six slots
+      required: true
+      description: Six partial slot mappings. Supply only fields to change (time, power, batt, voltage, grid_charge, gen or sell).
+      example: '[{"time":"01:00","batt":100,"grid_charge":true},{},{},{},{},{}]'
+      selector:
+        object:
+
+set_tou_days:
+  name: Time of use days
+  description: Enable or disable TOU on specified weekdays.
+  fields:
+    device_id:
+      name: Inverter
+      selector:
+        device:
+          integration: deyecloud
+    device_sn:
+      name: Inverter serial
+      selector:
+        text:
+    enabled:
+      required: true
+      selector:
+        boolean:
+    days:
+      description: Weekdays; omit to use every day.
+      selector:
+        select:
+          multiple: true
+          options:
+            - SUNDAY
+            - MONDAY
+            - TUESDAY
+            - WEDNESDAY
+            - THURSDAY
+            - FRIDAY
+            - SATURDAY
+
+set_grid_peak_shaving:
+  name: Grid peak shaving
+  description: Enable grid peak shaving and optionally set the limit in watts.
+  fields:
+    device_id:
+      name: Inverter
+      selector:
+        device:
+          integration: deyecloud
+    device_sn:
+      name: Inverter serial
+      selector:
+        text:
+    enabled:
+      required: true
+      selector:
+        boolean:
+    power:
+      name: Limit (W)
+      selector:
+        number:
+          min: 0
+          max: 50000
+          step: 100
+          unit_of_measurement: W
