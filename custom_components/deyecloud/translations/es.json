@@ -188,6 +188,21 @@
       },
       "tou_voltage": {
         "name": "Tensión del periodo {slot}"
+      },
+      "max_charge_current": {
+        "name": "Corriente máxima de carga"
+      },
+      "max_discharge_current": {
+        "name": "Corriente máxima de descarga"
+      },
+      "grid_charge_current": {
+        "name": "Corriente de carga de red"
+      },
+      "max_sell_power": {
+        "name": "Potencia máxima de exportación"
+      },
+      "max_solar_power": {
+        "name": "Potencia solar máxima"
       }
     },
     "time": {
@@ -201,6 +216,23 @@
       },
       "tou_generation": {
         "name": "Carga del generador del periodo {slot}"
+      },
+      "grid_charge": {
+        "name": "Carga de red"
+      },
+      "solar_sell": {
+        "name": "Exportación solar"
+      },
+      "time_of_use": {
+        "name": "Horario de uso"
+      }
+    },
+    "select": {
+      "work_mode": {
+        "name": "Modo de funcionamiento"
+      },
+      "energy_pattern": {
+        "name": "Prioridad energética"
       }
     }
   }
