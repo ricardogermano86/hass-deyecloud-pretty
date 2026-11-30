@@ -269,7 +269,7 @@ class DeyeCloudController:
         readable = False
         for delay in (10, 15, 20, 30):
             await asyncio.sleep(delay)
-            if revision != self._tou_revision.get(sn):
+            if revision != self._tou_revision.get(sn) or self.tou_verification.get(sn) == "confirmed":
                 return
             try:
                 response = await self.async_read_tou(sn)
