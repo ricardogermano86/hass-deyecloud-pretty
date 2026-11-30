@@ -18,6 +18,7 @@ from .control_payloads import (
     decode_energy_pattern,
     decode_settings,
     format_tou_update_items,
+    tou_slots_match,
     ControlPayloadError,
     order_finished,
     order_succeeded,
@@ -207,7 +208,7 @@ class DeyeCloudController:
         if pending:
             wanted, written_at = pending
             reported = settings.get("time_of_use_slots")
-            if reported is not None and _tou_matches(reported, wanted):
+            if reported is not None and tou_slots_match(reported, wanted):
                 self._pending_tou.pop(sn, None)
                 self.tou_verification[sn] = "confirmed"
             elif time.monotonic() - written_at < 300 and self.tou_verification.get(sn) == "pending":
@@ -278,7 +279,7 @@ class DeyeCloudController:
                     latest = slots
                     readable = True
                     wanted = self._pending_tou.get(sn)
-                    if wanted and _tou_matches(slots, wanted[0]):
+                    if wanted and tou_slots_match(slots, wanted[0]):
                         self._pending_tou.pop(sn, None)
                         self.tou_verification[sn] = "confirmed"
                         self.settings.setdefault(sn, {})["time_of_use_slots"] = slots
@@ -329,17 +330,3 @@ class DeyeCloudController:
             if key in response
         }
 
-def _tou_matches(actual: list[dict], desired: list[dict]) -> bool:
-    """Compare TOU fields while tolerating HH:MM/HHMM normalization."""
-    if len(actual) != 6 or len(desired) != 6:
-        return False
-    for current, expected in zip(actual, desired):
-        for key in ("time", "power", "soc", "voltage", "enableGridCharge", "enableGeneration"):
-            if key not in expected:
-                continue
-            if key == "time":
-                if str(current.get(key)).replace(":", "") != str(expected[key]).replace(":", ""):
-                    return False
-            elif current.get(key) != expected[key]:
-                return False
-    return True
