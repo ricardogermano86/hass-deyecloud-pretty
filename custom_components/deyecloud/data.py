@@ -250,7 +250,13 @@ def recover_today_from_device_measurements(day, record, devices):
     prevent stale cloud snapshots from lowering an energy counter.
     """
     if record and not record.get("_deyecloud_placeholder"):
-        return record
+        # A derived month-end record may be all zero if the month bucket
+        # is stale. Device counters then provide independent evidence.
+        if not record.get("_deyecloud_derived") or any(
+            (_numeric_value(record, key) or 0) > 0
+            for key in _DAILY_ZERO_RECORD_KEYS
+        ):
+            return record
     totals = {}
     for device in (devices or {}).values():
         if device.get("deviceType") not in ("INVERTER", "MICRO_INVERTER"):
