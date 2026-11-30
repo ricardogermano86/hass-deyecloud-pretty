@@ -1,0 +1,68 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit DeyeCloud verbinden",
+        "description": "Live-Daten werden im Hauptintervall aktualisiert. Andere Datengruppen werden bei Bedarf abgefragt. Längere Intervalle reduzieren Deye-Cloud-API-Aufrufe. Die Fernsteuerung kann die tatsächlichen Wechselrichtereinstellungen ändern.",
+        "data": {
+          "username": "Benutzername oder E-Mail",
+          "password": "Passwort",
+          "app_id": "App-ID",
+          "app_secret": "App-Geheimnis",
+          "base_url": "API-URL",
+          "start_month": "Startmonat",
+          "company_id": "Firmen-ID (optional)",
+          "card_language": "Kartensprache",
+          "scan_interval": "Live-Daten aktualisieren (Minuten)",
+          "enable_control": "Fernsteuerung aktivieren (ändert echte Wechselrichtereinstellungen)",
+          "station_list_interval": "Anlagen suchen (Minuten)",
+          "device_readings_interval": "Wechselrichtermesswerte (Minuten)",
+          "daily_history_interval": "Heutige Energiegesamtwerte (Minuten)",
+          "history_interval": "Vollständiger Verlauf (Minuten)",
+          "current_month_interval": "Summen des aktuellen Monats (Minuten)",
+          "device_list_interval": "Geräte suchen (Minuten)",
+          "optimizer_interval": "Optimiererdaten (Minuten)",
+          "settings_interval": "Wechselrichtereinstellungen auslesen (Minuten)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Authentifizierung fehlgeschlagen. Prüfen Sie Benutzername/E-Mail, Passwort, App-ID, App-Geheimnis und API-URL.",
+      "no_stations_found": "Authentifizierung erfolgreich, aber keine Anlagen erreichbar. Installateurkonten benötigen eine gültige Firmen-ID.",
+      "invalid_base_url": "Verwenden Sie die offizielle HTTPS-Adresse der Deye-Cloud-API für Ihre Region."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "DeyeCloud konfigurieren",
+        "description": "Live-Daten werden im Hauptintervall aktualisiert. Andere Datengruppen werden bei Bedarf abgefragt. Längere Intervalle reduzieren Deye-Cloud-API-Aufrufe. Die Fernsteuerung kann die tatsächlichen Wechselrichtereinstellungen ändern.",
+        "data": {
+          "username": "Benutzername oder E-Mail",
+          "password": "Passwort",
+          "app_id": "App-ID",
+          "app_secret": "App-Geheimnis",
+          "base_url": "API-URL",
+          "start_month": "Startmonat",
+          "company_id": "Firmen-ID (optional)",
+          "card_language": "Kartensprache",
+          "scan_interval": "Live-Daten aktualisieren (Minuten)",
+          "enable_control": "Fernsteuerung aktivieren (ändert echte Wechselrichtereinstellungen)",
+          "station_list_interval": "Anlagen suchen (Minuten)",
+          "device_readings_interval": "Wechselrichtermesswerte (Minuten)",
+          "daily_history_interval": "Heutige Energiegesamtwerte (Minuten)",
+          "history_interval": "Vollständiger Verlauf (Minuten)",
+          "current_month_interval": "Summen des aktuellen Monats (Minuten)",
+          "device_list_interval": "Geräte suchen (Minuten)",
+          "optimizer_interval": "Optimiererdaten (Minuten)",
+          "settings_interval": "Wechselrichtereinstellungen auslesen (Minuten)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Authentifizierung fehlgeschlagen. Prüfen Sie Benutzername/E-Mail, Passwort, App-ID, App-Geheimnis und API-URL.",
+      "no_stations_found": "Authentifizierung erfolgreich, aber keine Anlagen erreichbar. Installateurkonten benötigen eine gültige Firmen-ID.",
+      "invalid_base_url": "Verwenden Sie die offizielle HTTPS-Adresse der Deye-Cloud-API für Ihre Region."
+    }
+  }
+}
