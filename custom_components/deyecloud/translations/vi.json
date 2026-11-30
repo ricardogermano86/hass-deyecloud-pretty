@@ -75,6 +75,21 @@
       },
       "tou_voltage": {
         "name": "Điện áp khung giờ {slot}"
+      },
+      "max_charge_current": {
+        "name": "Dòng sạc tối đa"
+      },
+      "max_discharge_current": {
+        "name": "Dòng xả tối đa"
+      },
+      "grid_charge_current": {
+        "name": "Dòng sạc lưới"
+      },
+      "max_sell_power": {
+        "name": "Công suất phát lưới tối đa"
+      },
+      "max_solar_power": {
+        "name": "Công suất mặt trời tối đa"
       }
     },
     "time": {
@@ -88,6 +103,23 @@
       },
       "tou_generation": {
         "name": "Sạc từ máy phát khung {slot}"
+      },
+      "grid_charge": {
+        "name": "Sạc từ lưới"
+      },
+      "solar_sell": {
+        "name": "Bán điện mặt trời"
+      },
+      "time_of_use": {
+        "name": "Thời gian sử dụng"
+      }
+    },
+    "select": {
+      "work_mode": {
+        "name": "Chế độ vận hành"
+      },
+      "energy_pattern": {
+        "name": "Ưu tiên năng lượng"
       }
     }
   }
