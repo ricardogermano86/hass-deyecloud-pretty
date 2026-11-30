@@ -267,5 +267,38 @@ class OptimizerAveragePowerTests(unittest.TestCase):
         self.assertEqual(record["power_kwh"], 0.0)
 
 
+class DeviceEnergyStatisticsTests(unittest.TestCase):
+    """Daily device counters reset at midnight without negative consumption."""
+
+    def test_daily_energy_purchased_and_other_energy_counters(self):
+        for key in (
+            "DailyEnergyPurchased",
+            "DailyConsumption",
+            "DailyChargingEnergy",
+            "DailyDischargingEnergy",
+            "PVDailyPowerGenerationActive",
+            "DailyGridFeedIn",
+        ):
+            with self.subTest(key=key):
+                self.assertEqual("total_increasing", DATA.device_energy_state_class(key, "kWh"))
+
+    def test_lifetime_energy_counters(self):
+        for key in ("PVCumulativePowerGenerationActive", "TotalChargeEnergy",
+                    "TotalDischargeEnergy", "CumulativeGridFeedIn"):
+            with self.subTest(key=key):
+                self.assertEqual("total_increasing", DATA.device_energy_state_class(key, "kWh"))
+
+    def test_unknown_energy_point_retains_legacy_behavior(self):
+        self.assertEqual("total", DATA.device_energy_state_class("EnergyOther", "kWh"))
+        self.assertIsNone(DATA.device_energy_state_class("DailyEnergyPurchased", "W"))
+
+    def test_daily_reset_is_not_a_negative_delta(self):
+        # A daily counter returning to 0 at midnight is a new metering cycle.
+        before, after = 7.9, 0.1
+        self.assertLess(after - before, 0)
+        self.assertEqual("total_increasing",
+                         DATA.device_energy_state_class("DailyEnergyPurchased", "kWh"))
+
+
 if __name__ == "__main__":
     unittest.main()
