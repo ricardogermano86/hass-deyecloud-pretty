@@ -1,5 +1,24 @@
 // Adapted from maxbanton/hass-deye-cloud (MIT License), with attribution retained.
 const SLOTS = 6;
+const TOU_STRINGS = {
+  en: {"unavailableControls":"Time Of Use controls are unavailable. Enable Remote Control under DeyeCloud Pretty Configure, then reload the integration.","waitingSchedule":"TOU switch detected, but its six-slot schedule is not available yet. Check the integration logs or run Read Settings.","title":"Time Of Use","grid":"Grid","gen":"Gen","time":"Time","power":"Power","batt":"Batt","gridCharge":"Grid charge","generatorCharge":"Generator charge","slotStart":"Slot {n} start","slotEnd":"Slot {n} end","slotPower":"Slot {n} power","slotSoc":"Slot {n} battery SOC","discard":"Discard","save":"Save","order":"Slot times must go in order.","example":"Enter times like {time}.","step":"Times must use {step}-minute steps.","required":"{name} requires a value.","negative":"{name} cannot be negative.","maxSoc":"Battery cannot exceed 100%.","unavailable":"Unavailable","off":"Off","oneChange":"1 change","manyChanges":"{n} changes","saving":"Saving {current} of {total}","submitted":"Submitted — awaiting Deye Cloud read-back","failed":"Write failed","partial":"({done} of {total} saved)","pending":"Submitted — awaiting Deye Cloud read-back","confirmed":"Confirmed by Deye Cloud","notApplied":"Not applied: Deye Cloud reports a different schedule","unverified":"Unverified: could not read back the schedule","device":"Inverter","editorTitle":"Title","editorHint":"Leave empty to use the first inverter found."},
+  pt: {"unavailableControls":"Os controlos de horário estão indisponíveis. Ative o controlo remoto na configuração do DeyeCloud Pretty e recarregue a integração.","waitingSchedule":"Foi encontrado o interruptor de horário, mas os seis períodos ainda não estão disponíveis. Consulte os registos ou execute Ler definições.","title":"Horário de utilização","grid":"Rede","gen":"Ger.","time":"Hora","power":"Potência","batt":"Bat.","gridCharge":"Carga da rede","generatorCharge":"Carga do gerador","slotStart":"Início do período {n}","slotEnd":"Fim do período {n}","slotPower":"Potência do período {n}","slotSoc":"SOC da bateria no período {n}","discard":"Descartar","save":"Guardar","order":"Os horários dos períodos têm de estar ordenados.","example":"Introduza uma hora como {time}.","step":"As horas têm de ser múltiplos de {step} minutos.","required":"{name}: indique um valor.","negative":"{name}: o valor não pode ser negativo.","maxSoc":"A bateria não pode exceder 100%.","unavailable":"Indisponível","off":"Desligado","oneChange":"1 alteração","manyChanges":"{n} alterações","saving":"A guardar {current} de {total}","submitted":"Enviado — a aguardar confirmação do Deye Cloud","failed":"Falha na gravação","partial":"({done} de {total} guardados)","pending":"Enviado — a aguardar leitura no Deye Cloud","confirmed":"Confirmado pelo Deye Cloud","notApplied":"Não aplicado: o Deye Cloud apresenta um horário diferente","unverified":"Não verificado: não foi possível ler o horário","device":"Inversor","editorTitle":"Título","editorHint":"Deixe em branco para utilizar o primeiro inversor encontrado."},
+  es: {"unavailableControls":"Los controles horarios no están disponibles. Activa el control remoto en DeyeCloud Pretty y recarga la integración.","waitingSchedule":"Se detectó el interruptor TOU, pero los seis periodos aún no están disponibles. Consulta los registros o usa Leer ajustes.","title":"Horario de uso","grid":"Red","gen":"Gen","time":"Hora","power":"Potencia","batt":"Bat.","gridCharge":"Carga de red","generatorCharge":"Carga del generador","slotStart":"Inicio del periodo {n}","slotEnd":"Fin del periodo {n}","slotPower":"Potencia del periodo {n}","slotSoc":"SOC de batería del periodo {n}","discard":"Descartar","save":"Guardar","order":"Los horarios de los periodos deben estar ordenados.","example":"Introduce una hora como {time}.","step":"Las horas deben ser múltiplos de {step} minutos.","required":"{name} necesita un valor.","negative":"{name} no puede ser negativo.","maxSoc":"La batería no puede superar el 100 %.","unavailable":"No disponible","off":"Apagado","oneChange":"1 cambio","manyChanges":"{n} cambios","saving":"Guardando {current} de {total}","submitted":"Enviado — esperando confirmación de Deye Cloud","failed":"Error al guardar","partial":"({done} de {total} guardados)","pending":"Enviado — esperando lectura de Deye Cloud","confirmed":"Confirmado por Deye Cloud","notApplied":"No aplicado: Deye Cloud informa de otro horario","unverified":"Sin verificar: no se pudo leer el horario","device":"Inversor","editorTitle":"Título","editorHint":"Déjalo vacío para usar el primer inversor encontrado."},
+  fr: {"unavailableControls":"Les commandes horaires sont indisponibles. Activez le contrôle à distance dans DeyeCloud Pretty puis rechargez l’intégration.","waitingSchedule":"L’interrupteur TOU est détecté, mais les six plages ne sont pas encore disponibles. Consultez les journaux ou lancez Lire les réglages.","title":"Plages horaires","grid":"Réseau","gen":"Gén.","time":"Heure","power":"Puissance","batt":"Bat.","gridCharge":"Charge réseau","generatorCharge":"Charge générateur","slotStart":"Début de la plage {n}","slotEnd":"Fin de la plage {n}","slotPower":"Puissance de la plage {n}","slotSoc":"SOC batterie de la plage {n}","discard":"Annuler","save":"Enregistrer","order":"Les horaires doivent être dans l’ordre.","example":"Saisissez une heure comme {time}.","step":"Les horaires doivent respecter des pas de {step} minutes.","required":"{name} nécessite une valeur.","negative":"{name} ne peut pas être négatif.","maxSoc":"La batterie ne peut pas dépasser 100 %.","unavailable":"Indisponible","off":"Arrêt","oneChange":"1 modification","manyChanges":"{n} modifications","saving":"Enregistrement {current} sur {total}","submitted":"Envoyé — en attente de confirmation Deye Cloud","failed":"Échec de l’écriture","partial":"({done} sur {total} enregistrés)","pending":"Envoyé — en attente de lecture Deye Cloud","confirmed":"Confirmé par Deye Cloud","notApplied":"Non appliqué : Deye Cloud indique un horaire différent","unverified":"Non vérifié : lecture de l’horaire impossible","device":"Onduleur","editorTitle":"Titre","editorHint":"Laissez vide pour utiliser le premier onduleur détecté."},
+  de: {"unavailableControls":"Zeitsteuerung nicht verfügbar. Aktivieren Sie die Fernsteuerung unter DeyeCloud Pretty und laden Sie die Integration neu.","waitingSchedule":"TOU-Schalter gefunden, aber die sechs Zeitfenster sind noch nicht verfügbar. Prüfen Sie die Protokolle oder lesen Sie die Einstellungen aus.","title":"Zeitsteuerung","grid":"Netz","gen":"Gen.","time":"Zeit","power":"Leistung","batt":"Batt.","gridCharge":"Netzladung","generatorCharge":"Generatorladung","slotStart":"Beginn von Zeitfenster {n}","slotEnd":"Ende von Zeitfenster {n}","slotPower":"Leistung von Zeitfenster {n}","slotSoc":"Batterie-SOC von Zeitfenster {n}","discard":"Verwerfen","save":"Speichern","order":"Die Zeitfenster müssen chronologisch sortiert sein.","example":"Geben Sie eine Uhrzeit wie {time} ein.","step":"Uhrzeiten müssen in {step}-Minuten-Schritten liegen.","required":"{name} benötigt einen Wert.","negative":"{name} darf nicht negativ sein.","maxSoc":"Batterie darf 100 % nicht überschreiten.","unavailable":"Nicht verfügbar","off":"Aus","oneChange":"1 Änderung","manyChanges":"{n} Änderungen","saving":"Speichern {current} von {total}","submitted":"Gesendet — warte auf Deye-Cloud-Bestätigung","failed":"Schreiben fehlgeschlagen","partial":"({done} von {total} gespeichert)","pending":"Gesendet — warte auf Rückmeldung von Deye Cloud","confirmed":"Von Deye Cloud bestätigt","notApplied":"Nicht übernommen: Deye Cloud meldet einen anderen Zeitplan","unverified":"Nicht verifiziert: Zeitplan konnte nicht gelesen werden","device":"Wechselrichter","editorTitle":"Titel","editorHint":"Leer lassen, um den ersten gefundenen Wechselrichter zu verwenden."},
+  ru: {"unavailableControls":"Управление расписанием недоступно. Включите удалённое управление в настройках DeyeCloud Pretty и перезагрузите интеграцию.","waitingSchedule":"Переключатель расписания найден, но шесть периодов ещё не загружены. Проверьте журнал или выполните «Прочитать настройки».","title":"Расписание заряда","grid":"Сеть","gen":"Ген.","time":"Время","power":"Мощность","batt":"АКБ","gridCharge":"Заряд от сети","generatorCharge":"Заряд от генератора","slotStart":"Начало периода {n}","slotEnd":"Конец периода {n}","slotPower":"Мощность периода {n}","slotSoc":"Целевой заряд АКБ периода {n}","discard":"Отменить","save":"Сохранить","order":"Периоды должны идти по порядку.","example":"Введите время, например {time}.","step":"Время должно быть кратно {step} минутам.","required":"Для поля «{name}» требуется значение.","negative":"Поле «{name}» не может быть отрицательным.","maxSoc":"Заряд АКБ не может превышать 100 %.","unavailable":"Недоступно","off":"Выключено","oneChange":"1 изменение","manyChanges":"Изменений: {n}","saving":"Сохранение {current} из {total}","submitted":"Отправлено — ожидание ответа Deye Cloud","failed":"Ошибка записи","partial":"(сохранено {done} из {total})","pending":"Отправлено — ожидание чтения Deye Cloud","confirmed":"Подтверждено Deye Cloud","notApplied":"Не применено: Deye Cloud сообщает другое расписание","unverified":"Не проверено: не удалось прочитать расписание","device":"Инвертор","editorTitle":"Заголовок","editorHint":"Оставьте пустым, чтобы использовать первый найденный инвертор."},
+  vi: {"unavailableControls":"Điều khiển lịch sử dụng điện không khả dụng. Hãy bật điều khiển từ xa trong cấu hình DeyeCloud Pretty rồi tải lại tích hợp.","waitingSchedule":"Đã tìm thấy công tắc lịch nhưng chưa tải được sáu khung giờ. Kiểm tra nhật ký hoặc dùng chức năng Đọc cài đặt.","title":"Lịch sử dụng điện","grid":"Lưới","gen":"Máy phát","time":"Giờ","power":"Công suất","batt":"Pin","gridCharge":"Sạc từ lưới","generatorCharge":"Sạc từ máy phát","slotStart":"Bắt đầu khung {n}","slotEnd":"Kết thúc khung {n}","slotPower":"Công suất khung {n}","slotSoc":"SOC pin khung {n}","discard":"Bỏ thay đổi","save":"Lưu","order":"Các khung giờ phải theo thứ tự tăng dần.","example":"Nhập giờ như {time}.","step":"Giờ phải theo bước {step} phút.","required":"{name} cần có giá trị.","negative":"{name} không được âm.","maxSoc":"SOC pin không được vượt quá 100%.","unavailable":"Không khả dụng","off":"Tắt","oneChange":"1 thay đổi","manyChanges":"{n} thay đổi","saving":"Đang lưu {current}/{total}","submitted":"Đã gửi — chờ Deye Cloud xác nhận","failed":"Ghi thất bại","partial":"(đã lưu {done}/{total})","pending":"Đã gửi — chờ đọc lại từ Deye Cloud","confirmed":"Deye Cloud đã xác nhận","notApplied":"Chưa áp dụng: Deye Cloud trả về lịch khác","unverified":"Chưa xác minh: không đọc lại được lịch","device":"Bộ biến tần","editorTitle":"Tiêu đề","editorHint":"Để trống để dùng bộ biến tần đầu tiên được tìm thấy."},
+};
+const touT = (hass, key, values = {}) => {
+  const configured = Object.values(hass?.states || {}).find(
+    (state) => state?.attributes?.deyecloud_card_language &&
+      state.attributes.deyecloud_card_language !== "auto"
+  )?.attributes?.deyecloud_card_language;
+  const language = String(configured || hass?.language || hass?.locale?.language || document.documentElement?.lang || navigator.language || "en")
+    .toLowerCase().split(/[-_]/)[0];
+  const template = (TOU_STRINGS[language] || TOU_STRINGS.en)[key] || TOU_STRINGS.en[key] || key;
+  return template.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
+};
 
 const STYLE = `
   :host {
@@ -207,9 +226,9 @@ export function defineTouCard(adapter) {
           { name: "device", selector: { device: { integration: adapter.domain } } },
           { name: "title", selector: { text: {} } },
         ],
-        computeLabel: (field) => ({ device: "Inverter", title: "Title" })[field.name],
+        computeLabel: (field) => ({ device: touT(null, "device"), title: touT(null, "editorTitle") })[field.name],
         computeHelper: (field) =>
-          field.name === "device" ? "Leave empty to use the first inverter found." : undefined,
+          field.name === "device" ? touT(null, "editorHint") : undefined,
       };
     }
 
@@ -242,10 +261,17 @@ export function defineTouCard(adapter) {
     }
 
     set hass(hass) {
+      const oldLanguage = this._language;
       this._hass = hass;
+      const configured = Object.values(hass?.states || {}).find(
+        (state) => state?.attributes?.deyecloud_card_language &&
+          state.attributes.deyecloud_card_language !== "auto"
+      )?.attributes?.deyecloud_card_language;
+      this._language = String(configured || hass?.language || hass?.locale?.language || "en")
+        .split(/[-_]/)[0].toLowerCase();
       const [entry] = touSwitches(hass, this._config?.device);
       const ready = !!(entry?.entity_id && scheduleOf(hass, entry.entity_id));
-      if ((entry?.entity_id ?? null) !== this._entityId || ready !== this._scheduleReady) {
+      if ((entry?.entity_id ?? null) !== this._entityId || ready !== this._scheduleReady || oldLanguage !== this._language) {
         this._scheduleReady = ready;
         this._entityId = entry?.entity_id ?? null;
         this._deviceId = entry?.device_id ?? null;
@@ -253,6 +279,8 @@ export function defineTouCard(adapter) {
       }
       this._sync();
     }
+
+    _t(key, values = {}) { return touT(this._hass, key, values); }
 
     _current(key) {
       if (key === "tou") {
@@ -281,47 +309,47 @@ export function defineTouCard(adapter) {
       this._pending.clear();
 
       if (!this._entityId) {
-        card.append(h("div", { class: "note", text: "Time Of Use controls are unavailable. Enable Remote Control under DeyeCloud Pretty Configure, then reload the integration." }));
+        card.append(h("div", { class: "note", text: this._t("unavailableControls") }));
         return;
       }
 
       if (!scheduleOf(this._hass, this._entityId)) {
-        card.append(h("div", { class: "note", text: "TOU switch detected, but its six-slot schedule is not available yet. Check the integration logs or run Read Settings." }));
+        card.append(h("div", { class: "note", text: this._t("waitingSchedule") }));
         return;
       }
       this._stateEl = h("span", { class: "state" });
       card.append(
         h("label", { class: "head" },
-          checkbox("tou", "Time Of Use"),
-          h("span", { class: "name", text: this._config.title || "Time Of Use" }),
+          checkbox("tou", this._t("title")),
+          h("span", { class: "name", text: this._config.title || this._t("title") }),
           this._stateEl),
       );
 
       const unit = (text) => h("span", { class: "unit", text });
       this._body = h("div", { class: "body" },
         h("div", { class: "row thead" },
-          h("div", { class: "th check", title: "Grid charge", text: "Grid" }),
-          h("div", { class: "th check", title: "Generator charge", text: "Gen" }),
-          h("div", { class: "th time", text: "Time" }),
-          h("div", { class: "th" }, "Power ", unit("W")),
-          h("div", { class: "th" }, "Batt ", unit("%"))));
+          h("div", { class: "th check", title: this._t("gridCharge"), text: this._t("grid") }),
+          h("div", { class: "th check", title: this._t("generatorCharge"), text: this._t("gen") }),
+          h("div", { class: "th time", text: this._t("time") }),
+          h("div", { class: "th" }, this._t("power") + " ", unit("W")),
+          h("div", { class: "th" }, this._t("batt") + " ", unit("%"))));
       for (let i = 0; i < SLOTS; i++) {
         const n = i + 1;
         const row = h("div", { class: "row" },
-          checkbox(`grid_charge:${i}`, `Slot ${n} grid charge`),
-          checkbox(`gen:${i}`, `Slot ${n} generator charge`),
-          cell("time", `time:${i}`, `Slot ${n} start`),
-          cell("time", `time:${n % SLOTS}`, `Slot ${n} end`),
-          cell("number", `power:${i}`, `Slot ${n} power`),
-          cell("number", `batt:${i}`, `Slot ${n} battery SOC`));
+          checkbox(`grid_charge:${i}`, this._t("slotStart", {n}) + " · " + this._t("gridCharge")),
+          checkbox(`gen:${i}`, this._t("slotStart", {n}) + " · " + this._t("generatorCharge")),
+          cell("time", `time:${i}`, this._t("slotStart", {n})),
+          cell("time", `time:${n % SLOTS}`, this._t("slotEnd", {n})),
+          cell("number", `power:${i}`, this._t("slotPower", {n})),
+          cell("number", `batt:${i}`, this._t("slotSoc", {n})));
         this._body.append(row);
         this._rows.push(row);
       }
       card.append(this._body);
 
       this._statusEl = h("div", { class: "status", role: "status" });
-      this._discardBtn = h("button", { class: "discard", type: "button", text: "Discard" });
-      this._saveBtn = h("button", { class: "save", type: "button", text: "Save" });
+      this._discardBtn = h("button", { class: "discard", type: "button", text: this._t("discard") });
+      this._saveBtn = h("button", { class: "save", type: "button", text: this._t("save") });
       this._discardBtn.addEventListener("click", () => this._discard());
       this._saveBtn.addEventListener("click", () => this._save());
       card.append(h("div", { class: "foot" }, this._statusEl, this._discardBtn, this._saveBtn));
@@ -363,16 +391,16 @@ export function defineTouCard(adapter) {
 
     _invalid() {
       const bad = new Map();
-      const order = "Slot times must go in order.";
+      const order = this._t("order");
       const times = [];
       for (let i = 0; i < SLOTS; i++) times.push(toMinutes(this._shown(`time:${i}`)));
       for (let i = 0; i < SLOTS; i++) {
         if (times[i] === null) {
           if (this._draft.has(`time:${i}`)) {
-            bad.set(`time:${i}`, `Enter times like ${displayTime(330, usesAmPm(this._hass.locale))}.`);
+            bad.set(`time:${i}`, this._t("example", {time: displayTime(330, usesAmPm(this._hass.locale))}));
           }
         } else if (adapter.minuteStep && times[i] % adapter.minuteStep) {
-          bad.set(`time:${i}`, `Times have to be in ${adapter.minuteStep}-minute steps.`);
+          bad.set(`time:${i}`, this._t("step", {step: adapter.minuteStep}));
         } else if (i > 0 && times[i - 1] !== null && times[i] <= times[i - 1]) {
           bad.set(`time:${i}`, order);
           bad.set(`time:${i - 1}`, order);
@@ -381,10 +409,10 @@ export function defineTouCard(adapter) {
       for (const [key, v] of this._draft) {
         const [field] = key.split(":");
         if (field !== "power" && field !== "batt") continue;
-        const name = field === "batt" ? "Battery" : "Power";
-        if (v === undefined || !Number.isFinite(v)) bad.set(key, `${name} needs a value.`);
-        else if (v < 0) bad.set(key, `${name} can't be negative.`);
-        else if (field === "batt" && v > 100) bad.set(key, "Battery must be at most 100.");
+        const name = this._t(field === "batt" ? "batt" : "power");
+        if (v === undefined || !Number.isFinite(v)) bad.set(key, this._t("required", {name}));
+        else if (v < 0) bad.set(key, this._t("negative", {name}));
+        else if (field === "batt" && v > 100) bad.set(key, this._t("maxSoc"));
       }
       return bad;
     }
@@ -453,13 +481,13 @@ export function defineTouCard(adapter) {
           el.classList.toggle("dirty", this._draft.has(key));
           el.classList.toggle("pending", this._pending.has(key));
           el.classList.toggle("invalid", invalid.has(key));
-          el.title = invalid.get(key) || (unavailable ? "Unavailable" : "");
+          el.title = invalid.get(key) || (unavailable ? this._t("unavailable") : "");
         }
       }
 
       const touOn = this._shown("tou");
       this._body.classList.toggle("off", touOn === false);
-      this._stateEl.textContent = unavailable ? "Unavailable" : touOn === false ? "Off" : "";
+      this._stateEl.textContent = unavailable ? this._t("unavailable") : touOn === false ? this._t("off") : "";
 
       const active = touOn === false ? -1 : this._activeSlot();
       this._rows.forEach((row, i) => row.classList.toggle("active", i === active));
@@ -467,11 +495,26 @@ export function defineTouCard(adapter) {
       const changes = this._draft.size;
       let status = this._status;
       let error = this._error;
+      // Display the translated result of Deye Cloud's subsequent read-back,
+      // not a misleading generic "Saved" status after an accepted order.
+      if (!this._saving && changes === 0) {
+        const verification = this._hass.states[this._entityId]?.attributes?.tou_verification;
+        const messageKey = {
+          pending: "pending",
+          confirmed: "confirmed",
+          not_applied: "notApplied",
+          unverified: "unverified",
+        }[verification];
+        if (messageKey) {
+          status = this._t(messageKey);
+          error = verification === "not_applied" || verification === "unverified";
+        }
+      }
       if (!status && invalid.size) {
         status = invalid.values().next().value;
         error = true;
       } else if (!status && changes) {
-        status = changes === 1 ? "1 change" : `${changes} changes`;
+        status = changes === 1 ? this._t("oneChange") : this._t("manyChanges", {n: changes});
       }
       this._statusEl.textContent = status;
       this._statusEl.classList.toggle("error", error);
@@ -521,7 +564,7 @@ export function defineTouCard(adapter) {
       let done = 0;
       try {
         for (const step of steps) {
-          this._status = steps.length > 1 ? `Saving ${done + 1} of ${steps.length}` : "Saving";
+          this._status = this._t("saving", {current: done + 1, total: steps.length});
           this._sync();
           const values = step.keys.map((key) => this._draft.get(key));
           await step.run();
@@ -531,9 +574,9 @@ export function defineTouCard(adapter) {
           });
           done++;
         }
-        this._status = "Submitted — awaiting Deye Cloud read-back";
+        this._status = this._t("submitted");
       } catch (err) {
-        this._status = `${err?.message || "Write failed"}${done ? ` (${done} of ${steps.length} saved)` : ""}`;
+        this._status = `${err?.message || this._t("failed")}${done ? " " + this._t("partial", {done, total: steps.length}) : ""}`;
         this._error = true;
       } finally {
         this._saving = false;
@@ -541,7 +584,7 @@ export function defineTouCard(adapter) {
       }
       if (!this._error) {
         setTimeout(() => {
-          if (this._status === "Submitted — awaiting Deye Cloud read-back") {
+          if (this._status === this._t("submitted")) {
             this._status = "";
             this._sync();
           }

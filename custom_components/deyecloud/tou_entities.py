@@ -30,7 +30,9 @@ class DeyeTouEntity:
         self._device_sn = device_sn
         self._index = index
         self._field = field
-        self._attr_name = f"TOU Slot {index + 1} {label}"
+        self._attr_translation_key = f"tou_{suffix}"
+        self._attr_translation_placeholders = {"slot": str(index + 1)}
+        self._attr_name = None  # Use localized name and slot placeholder.
         self._attr_unique_id = f"{device_sn}_tou_{index + 1}_{suffix}"
 
     @property

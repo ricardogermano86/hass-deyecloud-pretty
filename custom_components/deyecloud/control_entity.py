@@ -62,7 +62,8 @@ class DeyeControlEntity(RestoreEntity):
         self._controller = entry_data["controller"]
         self._device_sn = device_sn
         self._inverter = entry_data["inverters"][device_sn]
-        self._attr_name = name
+        self._attr_name = None  # Use localized name via translation_key.
+        self._attr_translation_key = key
         self._attr_icon = icon
         self._attr_unique_id = f"{device_sn}_control_{key}"
         self._control_key = key

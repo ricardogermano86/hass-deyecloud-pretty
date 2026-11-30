@@ -1,0 +1,247 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit DeyeCloud verbinden",
+        "description": "Live-Daten werden im Hauptintervall aktualisiert. Andere Datengruppen werden bei Bedarf abgefragt. Längere Intervalle reduzieren Deye-Cloud-API-Aufrufe. Die Fernsteuerung kann die tatsächlichen Wechselrichtereinstellungen ändern.",
+        "data": {
+          "username": "Benutzername oder E-Mail",
+          "password": "Passwort",
+          "app_id": "App-ID",
+          "app_secret": "App-Geheimnis",
+          "base_url": "API-URL",
+          "start_month": "Startmonat",
+          "company_id": "Firmen-ID (optional)",
+          "card_language": "Kartensprache",
+          "scan_interval": "Live-Daten aktualisieren (Minuten)",
+          "enable_control": "Fernsteuerung aktivieren (ändert echte Wechselrichtereinstellungen)",
+          "station_list_interval": "Anlagen suchen (Minuten)",
+          "device_readings_interval": "Wechselrichtermesswerte (Minuten)",
+          "daily_history_interval": "Heutige Energiegesamtwerte (Minuten)",
+          "history_interval": "Vollständiger Verlauf (Minuten)",
+          "current_month_interval": "Summen des aktuellen Monats (Minuten)",
+          "device_list_interval": "Geräte suchen (Minuten)",
+          "optimizer_interval": "Optimiererdaten (Minuten)",
+          "settings_interval": "Wechselrichtereinstellungen auslesen (Minuten)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Authentifizierung fehlgeschlagen. Prüfen Sie Benutzername/E-Mail, Passwort, App-ID, App-Geheimnis und API-URL.",
+      "no_stations_found": "Authentifizierung erfolgreich, aber keine Anlagen erreichbar. Installateurkonten benötigen eine gültige Firmen-ID.",
+      "invalid_base_url": "Verwenden Sie die offizielle HTTPS-Adresse der Deye-Cloud-API für Ihre Region."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "DeyeCloud konfigurieren",
+        "description": "Live-Daten werden im Hauptintervall aktualisiert. Andere Datengruppen werden bei Bedarf abgefragt. Längere Intervalle reduzieren Deye-Cloud-API-Aufrufe. Die Fernsteuerung kann die tatsächlichen Wechselrichtereinstellungen ändern.",
+        "data": {
+          "username": "Benutzername oder E-Mail",
+          "password": "Passwort",
+          "app_id": "App-ID",
+          "app_secret": "App-Geheimnis",
+          "base_url": "API-URL",
+          "start_month": "Startmonat",
+          "company_id": "Firmen-ID (optional)",
+          "card_language": "Kartensprache",
+          "scan_interval": "Live-Daten aktualisieren (Minuten)",
+          "enable_control": "Fernsteuerung aktivieren (ändert echte Wechselrichtereinstellungen)",
+          "station_list_interval": "Anlagen suchen (Minuten)",
+          "device_readings_interval": "Wechselrichtermesswerte (Minuten)",
+          "daily_history_interval": "Heutige Energiegesamtwerte (Minuten)",
+          "history_interval": "Vollständiger Verlauf (Minuten)",
+          "current_month_interval": "Summen des aktuellen Monats (Minuten)",
+          "device_list_interval": "Geräte suchen (Minuten)",
+          "optimizer_interval": "Optimiererdaten (Minuten)",
+          "settings_interval": "Wechselrichtereinstellungen auslesen (Minuten)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Authentifizierung fehlgeschlagen. Prüfen Sie Benutzername/E-Mail, Passwort, App-ID, App-Geheimnis und API-URL.",
+      "no_stations_found": "Authentifizierung erfolgreich, aber keine Anlagen erreichbar. Installateurkonten benötigen eine gültige Firmen-ID.",
+      "invalid_base_url": "Verwenden Sie die offizielle HTTPS-Adresse der Deye-Cloud-API für Ihre Region."
+    }
+  },
+  "services": {
+    "set_time_of_use": {
+      "name": "Zeitsteuerung festlegen",
+      "description": "Ersetzt die sechs Zeitfenster des Wechselrichters und aktiviert oder deaktiviert den Zeitplan. Benötigt Fernsteuerung.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter"
+        },
+        "device_sn": {
+          "name": "Wechselrichter-Seriennummer"
+        },
+        "enabled": {
+          "name": "Aktiviert"
+        },
+        "days": {
+          "name": "Tage"
+        },
+        "slots": {
+          "name": "Zeitfenster"
+        }
+      }
+    },
+    "set_battery_strategy": {
+      "name": "Batteriestrategie festlegen",
+      "description": "Wendet eine Strategie an, die alle sechs Zeitfenster ersetzt. Fernsteuerung erforderlich.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter"
+        },
+        "device_sn": {
+          "name": "Wechselrichter-Seriennummer"
+        },
+        "strategy": {
+          "name": "Strategie"
+        },
+        "confirm_schedule_overwrite": {
+          "name": "Überschreiben aller sechs Zeitfenster bestätigen"
+        },
+        "target_soc": {
+          "name": "Ziel-SOC"
+        },
+        "power": {
+          "name": "Leistung"
+        },
+        "work_mode": {
+          "name": "Betriebsmodus"
+        }
+      }
+    },
+    "read_settings": {
+      "name": "Einstellungen lesen",
+      "description": "Liest die Wechselrichtereinstellungen sowie verfügbare Register und Werte.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter"
+        },
+        "device_sn": {
+          "name": "Wechselrichter-Seriennummer"
+        }
+      }
+    },
+    "set_tou_schedule": {
+      "name": "Zeitfenster aktualisieren",
+      "description": "Aktualisiert nur die angegebenen Felder der sechs Zeitfenster und bewahrt alle übrigen.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter"
+        },
+        "device_sn": {
+          "name": "Wechselrichter-Seriennummer"
+        },
+        "slots": {
+          "name": "Sechs Zeitfenster"
+        }
+      }
+    },
+    "set_tou_days": {
+      "name": "Wochentage festlegen",
+      "description": "Aktiviert oder deaktiviert den Zeitplan an ausgewählten Wochentagen.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter"
+        },
+        "device_sn": {
+          "name": "Wechselrichter-Seriennummer"
+        },
+        "enabled": {
+          "name": "Aktiviert"
+        },
+        "days": {
+          "name": "Tage"
+        }
+      }
+    },
+    "set_grid_peak_shaving": {
+      "name": "Netzspitzenbegrenzung",
+      "description": "Aktiviert die Begrenzung der Netzspitzen und legt optional das Limit in Watt fest.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter"
+        },
+        "device_sn": {
+          "name": "Wechselrichter-Seriennummer"
+        },
+        "enabled": {
+          "name": "Aktiviert"
+        },
+        "power": {
+          "name": "Grenzwert (W)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "tou_soc": {
+        "name": "SOC von Zeitfenster {slot}"
+      },
+      "tou_power": {
+        "name": "Leistung von Zeitfenster {slot}"
+      },
+      "tou_voltage": {
+        "name": "Spannung von Zeitfenster {slot}"
+      },
+      "max_charge_current": {
+        "name": "Maximaler Ladestrom"
+      },
+      "max_discharge_current": {
+        "name": "Maximaler Entladestrom"
+      },
+      "grid_charge_current": {
+        "name": "Netzladestrom"
+      },
+      "max_sell_power": {
+        "name": "Maximale Einspeiseleistung"
+      },
+      "max_solar_power": {
+        "name": "Maximale Solarleistung"
+      }
+    },
+    "time": {
+      "tou_time": {
+        "name": "Startzeit von Zeitfenster {slot}"
+      }
+    },
+    "switch": {
+      "tou_grid_charge": {
+        "name": "Netzladung von Zeitfenster {slot}"
+      },
+      "tou_generation": {
+        "name": "Generatorladung von Zeitfenster {slot}"
+      },
+      "grid_charge": {
+        "name": "Netzladung"
+      },
+      "solar_sell": {
+        "name": "Solareinspeisung"
+      },
+      "time_of_use": {
+        "name": "Zeitsteuerung"
+      }
+    },
+    "select": {
+      "work_mode": {
+        "name": "Betriebsmodus"
+      },
+      "energy_pattern": {
+        "name": "Energiepriorität"
+      }
+    },
+    "button": {
+      "solar_sell_enable": {
+        "name": "Solareinspeisung aktivieren"
+      },
+      "solar_sell_disable": {
+        "name": "Solareinspeisung deaktivieren"
+      }
+    }
+  }
+}

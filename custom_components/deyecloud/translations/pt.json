@@ -1,0 +1,247 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ligar ao DeyeCloud",
+        "description": "Os dados em tempo real são atualizados no ciclo principal. Os restantes grupos são consultados quando necessário. Intervalos maiores reduzem os pedidos à API Deye Cloud. O controlo remoto pode alterar as definições reais do inversor.",
+        "data": {
+          "username": "Nome de utilizador ou email",
+          "password": "Palavra-passe",
+          "app_id": "ID da aplicação",
+          "app_secret": "Segredo da aplicação",
+          "base_url": "URL da API",
+          "start_month": "Mês inicial",
+          "company_id": "ID da empresa (opcional)",
+          "card_language": "Idioma dos cartões",
+          "scan_interval": "Atualização de dados em tempo real (minutos)",
+          "enable_control": "Ativar controlo remoto (altera definições reais do inversor)",
+          "station_list_interval": "Pesquisa de instalações (minutos)",
+          "device_readings_interval": "Leituras do inversor (minutos)",
+          "daily_history_interval": "Energia total de hoje (minutos)",
+          "history_interval": "Histórico completo (minutos)",
+          "current_month_interval": "Totais do mês atual (minutos)",
+          "device_list_interval": "Pesquisa de dispositivos (minutos)",
+          "optimizer_interval": "Dados dos otimizadores (minutos)",
+          "settings_interval": "Leitura das definições do inversor (minutos)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Falha na autenticação. Verifique o utilizador/email, palavra-passe, ID e segredo da aplicação e URL da API.",
+      "no_stations_found": "Autenticação efetuada, mas não existem instalações acessíveis. As contas de instalador precisam de um ID da empresa válido.",
+      "invalid_base_url": "Utilize um endereço HTTPS oficial da API Deye Cloud para a sua região."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurar DeyeCloud",
+        "description": "Os dados em tempo real são atualizados no ciclo principal. Os restantes grupos são consultados quando necessário. Intervalos maiores reduzem os pedidos à API Deye Cloud. O controlo remoto pode alterar as definições reais do inversor.",
+        "data": {
+          "username": "Nome de utilizador ou email",
+          "password": "Palavra-passe",
+          "app_id": "ID da aplicação",
+          "app_secret": "Segredo da aplicação",
+          "base_url": "URL da API",
+          "start_month": "Mês inicial",
+          "company_id": "ID da empresa (opcional)",
+          "card_language": "Idioma dos cartões",
+          "scan_interval": "Atualização de dados em tempo real (minutos)",
+          "enable_control": "Ativar controlo remoto (altera definições reais do inversor)",
+          "station_list_interval": "Pesquisa de instalações (minutos)",
+          "device_readings_interval": "Leituras do inversor (minutos)",
+          "daily_history_interval": "Energia total de hoje (minutos)",
+          "history_interval": "Histórico completo (minutos)",
+          "current_month_interval": "Totais do mês atual (minutos)",
+          "device_list_interval": "Pesquisa de dispositivos (minutos)",
+          "optimizer_interval": "Dados dos otimizadores (minutos)",
+          "settings_interval": "Leitura das definições do inversor (minutos)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Falha na autenticação. Verifique o utilizador/email, palavra-passe, ID e segredo da aplicação e URL da API.",
+      "no_stations_found": "Autenticação efetuada, mas não existem instalações acessíveis. As contas de instalador precisam de um ID da empresa válido.",
+      "invalid_base_url": "Utilize um endereço HTTPS oficial da API Deye Cloud para a sua região."
+    }
+  },
+  "services": {
+    "set_time_of_use": {
+      "name": "Definir horário de utilização",
+      "description": "Substitui os seis períodos do inversor e ativa ou desativa o horário. Requer controlo remoto.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de série do inversor"
+        },
+        "enabled": {
+          "name": "Ativado"
+        },
+        "days": {
+          "name": "Dias"
+        },
+        "slots": {
+          "name": "Períodos"
+        }
+      }
+    },
+    "set_battery_strategy": {
+      "name": "Definir estratégia da bateria",
+      "description": "Aplica uma estratégia que substitui todos os seis períodos do horário. Requer controlo remoto.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de série do inversor"
+        },
+        "strategy": {
+          "name": "Estratégia"
+        },
+        "confirm_schedule_overwrite": {
+          "name": "Confirmar substituição dos seis períodos"
+        },
+        "target_soc": {
+          "name": "SOC pretendido"
+        },
+        "power": {
+          "name": "Potência"
+        },
+        "work_mode": {
+          "name": "Modo de funcionamento"
+        }
+      }
+    },
+    "read_settings": {
+      "name": "Ler definições",
+      "description": "Lê as definições do inversor, incluindo os registos e valores disponíveis.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de série do inversor"
+        }
+      }
+    },
+    "set_tou_schedule": {
+      "name": "Atualizar períodos de utilização",
+      "description": "Atualiza apenas os campos indicados nos seis períodos, preservando os restantes.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de série do inversor"
+        },
+        "slots": {
+          "name": "Seis períodos"
+        }
+      }
+    },
+    "set_tou_days": {
+      "name": "Definir dias do horário",
+      "description": "Ativa ou desativa o horário de utilização nos dias selecionados.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de série do inversor"
+        },
+        "enabled": {
+          "name": "Ativado"
+        },
+        "days": {
+          "name": "Dias"
+        }
+      }
+    },
+    "set_grid_peak_shaving": {
+      "name": "Limitação de picos da rede",
+      "description": "Ativa a limitação de picos e, opcionalmente, define o limite em watts.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de série do inversor"
+        },
+        "enabled": {
+          "name": "Ativado"
+        },
+        "power": {
+          "name": "Limite (W)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "tou_soc": {
+        "name": "SOC do período {slot}"
+      },
+      "tou_power": {
+        "name": "Potência do período {slot}"
+      },
+      "tou_voltage": {
+        "name": "Tensão do período {slot}"
+      },
+      "max_charge_current": {
+        "name": "Corrente máxima de carga"
+      },
+      "max_discharge_current": {
+        "name": "Corrente máxima de descarga"
+      },
+      "grid_charge_current": {
+        "name": "Corrente de carga pela rede"
+      },
+      "max_sell_power": {
+        "name": "Potência máxima de exportação"
+      },
+      "max_solar_power": {
+        "name": "Potência solar máxima"
+      }
+    },
+    "time": {
+      "tou_time": {
+        "name": "Hora de início do período {slot}"
+      }
+    },
+    "switch": {
+      "tou_grid_charge": {
+        "name": "Carga da rede no período {slot}"
+      },
+      "tou_generation": {
+        "name": "Carga do gerador no período {slot}"
+      },
+      "grid_charge": {
+        "name": "Carga pela rede"
+      },
+      "solar_sell": {
+        "name": "Exportação solar"
+      },
+      "time_of_use": {
+        "name": "Horário de utilização"
+      }
+    },
+    "select": {
+      "work_mode": {
+        "name": "Modo de funcionamento"
+      },
+      "energy_pattern": {
+        "name": "Prioridade de energia"
+      }
+    },
+    "button": {
+      "solar_sell_enable": {
+        "name": "Ativar exportação solar"
+      },
+      "solar_sell_disable": {
+        "name": "Desativar exportação solar"
+      }
+    }
+  }
+}

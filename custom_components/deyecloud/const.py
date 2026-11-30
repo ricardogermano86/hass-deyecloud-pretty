@@ -12,6 +12,9 @@ DEFAULT_CARD_LANGUAGE = "auto"
 CARD_LANGUAGES = {
     "auto": "Home Assistant",
     "en": "English",
+    "pt": "Português",
+    "fr": "Français",
+    "de": "Deutsch",
     "ru": "Русский",
     "vi": "Tiếng Việt",
     "es": "Español",

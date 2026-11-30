@@ -206,7 +206,8 @@ class DeyeSolarSellButton(ButtonEntity):
              and entry.data.get(CONF_APP_ID) == app_id), None
         )
 
-        self._attr_name = f"Deye Solar Sell {action_name}"
+        self._attr_translation_key = f"solar_sell_{action_name.lower()}"
+        self._attr_name = None  # Localized through Home Assistant translations.
         self._attr_unique_id = f"{device_sn}_solar_sell_{action_name.lower()}_btn"
         self._attr_icon = icon
 

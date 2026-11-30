@@ -1,0 +1,247 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connexion à DeyeCloud",
+        "description": "Les données en temps réel sont actualisées selon l’intervalle principal. Les autres groupes sont actualisés lorsque nécessaire. Des intervalles plus longs réduisent les appels à l’API Deye Cloud. Le contrôle à distance peut modifier les réglages réels de l’onduleur.",
+        "data": {
+          "username": "Nom d’utilisateur ou e-mail",
+          "password": "Mot de passe",
+          "app_id": "ID de l’application",
+          "app_secret": "Secret de l’application",
+          "base_url": "URL de l’API",
+          "start_month": "Mois de début",
+          "company_id": "ID de l’entreprise (facultatif)",
+          "card_language": "Langue des cartes",
+          "scan_interval": "Actualisation en temps réel (minutes)",
+          "enable_control": "Activer le contrôle à distance (modifie les réglages réels de l’onduleur)",
+          "station_list_interval": "Recherche des installations (minutes)",
+          "device_readings_interval": "Relevés de l’onduleur (minutes)",
+          "daily_history_interval": "Totaux énergétiques du jour (minutes)",
+          "history_interval": "Historique complet (minutes)",
+          "current_month_interval": "Totaux du mois en cours (minutes)",
+          "device_list_interval": "Recherche des appareils (minutes)",
+          "optimizer_interval": "Données des optimiseurs (minutes)",
+          "settings_interval": "Lecture des réglages de l’onduleur (minutes)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Échec de l’authentification. Vérifiez le nom d’utilisateur, le mot de passe, l’ID et le secret de l’application ainsi que l’URL de l’API.",
+      "no_stations_found": "Authentification réussie, mais aucune installation accessible. Les comptes d’installateur doivent fournir un ID d’entreprise valide.",
+      "invalid_base_url": "Utilisez l’URL HTTPS officielle de l’API Deye Cloud pour votre région."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurer DeyeCloud",
+        "description": "Les données en temps réel sont actualisées selon l’intervalle principal. Les autres groupes sont actualisés lorsque nécessaire. Des intervalles plus longs réduisent les appels à l’API Deye Cloud. Le contrôle à distance peut modifier les réglages réels de l’onduleur.",
+        "data": {
+          "username": "Nom d’utilisateur ou e-mail",
+          "password": "Mot de passe",
+          "app_id": "ID de l’application",
+          "app_secret": "Secret de l’application",
+          "base_url": "URL de l’API",
+          "start_month": "Mois de début",
+          "company_id": "ID de l’entreprise (facultatif)",
+          "card_language": "Langue des cartes",
+          "scan_interval": "Actualisation en temps réel (minutes)",
+          "enable_control": "Activer le contrôle à distance (modifie les réglages réels de l’onduleur)",
+          "station_list_interval": "Recherche des installations (minutes)",
+          "device_readings_interval": "Relevés de l’onduleur (minutes)",
+          "daily_history_interval": "Totaux énergétiques du jour (minutes)",
+          "history_interval": "Historique complet (minutes)",
+          "current_month_interval": "Totaux du mois en cours (minutes)",
+          "device_list_interval": "Recherche des appareils (minutes)",
+          "optimizer_interval": "Données des optimiseurs (minutes)",
+          "settings_interval": "Lecture des réglages de l’onduleur (minutes)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Échec de l’authentification. Vérifiez le nom d’utilisateur, le mot de passe, l’ID et le secret de l’application ainsi que l’URL de l’API.",
+      "no_stations_found": "Authentification réussie, mais aucune installation accessible. Les comptes d’installateur doivent fournir un ID d’entreprise valide.",
+      "invalid_base_url": "Utilisez l’URL HTTPS officielle de l’API Deye Cloud pour votre région."
+    }
+  },
+  "services": {
+    "set_time_of_use": {
+      "name": "Définir les plages horaires",
+      "description": "Remplace les six plages de l’onduleur et active ou désactive le programme. Nécessite le contrôle à distance.",
+      "fields": {
+        "device_id": {
+          "name": "Onduleur"
+        },
+        "device_sn": {
+          "name": "Numéro de série de l’onduleur"
+        },
+        "enabled": {
+          "name": "Activé"
+        },
+        "days": {
+          "name": "Jours"
+        },
+        "slots": {
+          "name": "Plages"
+        }
+      }
+    },
+    "set_battery_strategy": {
+      "name": "Définir la stratégie batterie",
+      "description": "Applique une stratégie qui remplace les six plages horaires. Nécessite le contrôle à distance.",
+      "fields": {
+        "device_id": {
+          "name": "Onduleur"
+        },
+        "device_sn": {
+          "name": "Numéro de série de l’onduleur"
+        },
+        "strategy": {
+          "name": "Stratégie"
+        },
+        "confirm_schedule_overwrite": {
+          "name": "Confirmer le remplacement des six plages"
+        },
+        "target_soc": {
+          "name": "SOC cible"
+        },
+        "power": {
+          "name": "Puissance"
+        },
+        "work_mode": {
+          "name": "Mode de fonctionnement"
+        }
+      }
+    },
+    "read_settings": {
+      "name": "Lire les réglages",
+      "description": "Lit les réglages de l’onduleur et renvoie les registres et valeurs disponibles.",
+      "fields": {
+        "device_id": {
+          "name": "Onduleur"
+        },
+        "device_sn": {
+          "name": "Numéro de série de l’onduleur"
+        }
+      }
+    },
+    "set_tou_schedule": {
+      "name": "Modifier les plages horaires",
+      "description": "Met à jour les champs indiqués des six plages en conservant les autres.",
+      "fields": {
+        "device_id": {
+          "name": "Onduleur"
+        },
+        "device_sn": {
+          "name": "Numéro de série de l’onduleur"
+        },
+        "slots": {
+          "name": "Six plages"
+        }
+      }
+    },
+    "set_tou_days": {
+      "name": "Définir les jours des plages horaires",
+      "description": "Active ou désactive les plages horaires pour les jours sélectionnés.",
+      "fields": {
+        "device_id": {
+          "name": "Onduleur"
+        },
+        "device_sn": {
+          "name": "Numéro de série de l’onduleur"
+        },
+        "enabled": {
+          "name": "Activé"
+        },
+        "days": {
+          "name": "Jours"
+        }
+      }
+    },
+    "set_grid_peak_shaving": {
+      "name": "Limitation des pointes réseau",
+      "description": "Active la limitation de pointe et définit éventuellement une limite en watts.",
+      "fields": {
+        "device_id": {
+          "name": "Onduleur"
+        },
+        "device_sn": {
+          "name": "Numéro de série de l’onduleur"
+        },
+        "enabled": {
+          "name": "Activé"
+        },
+        "power": {
+          "name": "Limite (W)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "tou_soc": {
+        "name": "SOC de la plage {slot}"
+      },
+      "tou_power": {
+        "name": "Puissance de la plage {slot}"
+      },
+      "tou_voltage": {
+        "name": "Tension de la plage {slot}"
+      },
+      "max_charge_current": {
+        "name": "Courant de charge maximal"
+      },
+      "max_discharge_current": {
+        "name": "Courant de décharge maximal"
+      },
+      "grid_charge_current": {
+        "name": "Courant de charge réseau"
+      },
+      "max_sell_power": {
+        "name": "Puissance d’exportation maximale"
+      },
+      "max_solar_power": {
+        "name": "Puissance solaire maximale"
+      }
+    },
+    "time": {
+      "tou_time": {
+        "name": "Début de la plage {slot}"
+      }
+    },
+    "switch": {
+      "tou_grid_charge": {
+        "name": "Charge réseau de la plage {slot}"
+      },
+      "tou_generation": {
+        "name": "Charge générateur de la plage {slot}"
+      },
+      "grid_charge": {
+        "name": "Charge réseau"
+      },
+      "solar_sell": {
+        "name": "Exportation solaire"
+      },
+      "time_of_use": {
+        "name": "Plages horaires"
+      }
+    },
+    "select": {
+      "work_mode": {
+        "name": "Mode de fonctionnement"
+      },
+      "energy_pattern": {
+        "name": "Priorité énergétique"
+      }
+    },
+    "button": {
+      "solar_sell_enable": {
+        "name": "Activer l’exportation solaire"
+      },
+      "solar_sell_disable": {
+        "name": "Désactiver l’exportation solaire"
+      }
+    }
+  }
+}

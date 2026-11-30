@@ -64,5 +64,71 @@
       "no_stations_found": "Аутентификация выполнена, но доступные станции не найдены. Для учетной записи установщика необходимо указать корректный Company ID.",
       "invalid_base_url": "Используйте официальный HTTPS-адрес API разработчика Deye Cloud для вашего региона."
     }
+  },
+  "entity": {
+    "number": {
+      "tou_soc": {
+        "name": "SOC периода {slot}"
+      },
+      "tou_power": {
+        "name": "Мощность периода {slot}"
+      },
+      "tou_voltage": {
+        "name": "Напряжение периода {slot}"
+      },
+      "max_charge_current": {
+        "name": "Максимальный ток заряда"
+      },
+      "max_discharge_current": {
+        "name": "Максимальный ток разряда"
+      },
+      "grid_charge_current": {
+        "name": "Ток заряда от сети"
+      },
+      "max_sell_power": {
+        "name": "Максимальная мощность продажи"
+      },
+      "max_solar_power": {
+        "name": "Максимальная солнечная мощность"
+      }
+    },
+    "time": {
+      "tou_time": {
+        "name": "Начало периода {slot}"
+      }
+    },
+    "switch": {
+      "tou_grid_charge": {
+        "name": "Заряд от сети периода {slot}"
+      },
+      "tou_generation": {
+        "name": "Заряд от генератора периода {slot}"
+      },
+      "grid_charge": {
+        "name": "Заряд от сети"
+      },
+      "solar_sell": {
+        "name": "Экспорт солнечной энергии"
+      },
+      "time_of_use": {
+        "name": "Время использования"
+      }
+    },
+    "select": {
+      "work_mode": {
+        "name": "Режим работы"
+      },
+      "energy_pattern": {
+        "name": "Приоритет энергии"
+      }
+    },
+    "button": {
+      "solar_sell_enable": {
+        "name": "Включить экспорт солнечной энергии"
+      },
+      "solar_sell_disable": {
+        "name": "Выключить экспорт солнечной энергии"
+      }
+    }
   }
 }

@@ -3,19 +3,19 @@
     "step": {
       "user": {
         "title": "Conectar con DeyeCloud",
-        "description": "Las lecturas en vivo se actualizan en el ciclo principal. Los demás grupos se consultan cuando corresponde. Aumentar los intervalos reduce las solicitudes a Deye Cloud. El control remoto permite modificar ajustes reales del inversor.",
+        "description": "Los datos en vivo se actualizan en el ciclo principal. Los demás grupos se consultan cuando corresponde. Los intervalos mayores reducen las solicitudes a la API de Deye Cloud. El control remoto puede modificar ajustes reales del inversor.",
         "data": {
           "username": "Usuario o correo electrónico",
           "password": "Contraseña",
-          "app_id": "App ID",
-          "app_secret": "App Secret",
-          "base_url": "URL base",
-          "start_month": "Mes de inicio",
+          "app_id": "ID de aplicación",
+          "app_secret": "Secreto de aplicación",
+          "base_url": "URL de la API",
+          "start_month": "Mes inicial",
           "company_id": "ID de empresa (opcional)",
-          "card_language": "Idioma de la tarjeta",
+          "card_language": "Idioma de las tarjetas",
           "scan_interval": "Actualización de datos en vivo (minutos)",
-          "enable_control": "Activar control remoto (cambia los ajustes reales del inversor)",
-          "station_list_interval": "Descubrir estaciones (minutos)",
+          "enable_control": "Activar control remoto (modifica ajustes reales del inversor)",
+          "station_list_interval": "Descubrir plantas (minutos)",
           "device_readings_interval": "Lecturas del inversor (minutos)",
           "daily_history_interval": "Totales de energía de hoy (minutos)",
           "history_interval": "Historial completo (minutos)",
@@ -27,28 +27,28 @@
       }
     },
     "error": {
-      "auth_failed": "Error de autenticación. Revisa el usuario/correo, la contraseña, el App ID, el App Secret y la URL base.",
-      "no_stations_found": "Autenticación correcta, pero no hay plantas accesibles. Las cuentas de instalador deben indicar un ID de empresa válido.",
-      "invalid_base_url": "Utiliza una URL HTTPS oficial de la API de desarrolladores de Deye Cloud para tu región."
+      "auth_failed": "Error de autenticación. Comprueba el usuario/correo, contraseña, ID y secreto de la aplicación y URL de la API.",
+      "no_stations_found": "Autenticación correcta, pero no hay plantas accesibles. Las cuentas de instalador necesitan un ID de empresa válido.",
+      "invalid_base_url": "Utiliza la URL HTTPS oficial de la API de Deye Cloud correspondiente a tu región."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Configurar DeyeCloud",
-        "description": "Las lecturas en vivo se actualizan en el ciclo principal. Los demás grupos se consultan cuando corresponde. Aumentar los intervalos reduce las solicitudes a Deye Cloud. El control remoto permite modificar ajustes reales del inversor.",
+        "description": "Los datos en vivo se actualizan en el ciclo principal. Los demás grupos se consultan cuando corresponde. Los intervalos mayores reducen las solicitudes a la API de Deye Cloud. El control remoto puede modificar ajustes reales del inversor.",
         "data": {
           "username": "Usuario o correo electrónico",
           "password": "Contraseña",
-          "app_id": "App ID",
-          "app_secret": "App Secret",
-          "base_url": "URL base",
-          "start_month": "Mes de inicio",
+          "app_id": "ID de aplicación",
+          "app_secret": "Secreto de aplicación",
+          "base_url": "URL de la API",
+          "start_month": "Mes inicial",
           "company_id": "ID de empresa (opcional)",
-          "card_language": "Idioma de la tarjeta",
+          "card_language": "Idioma de las tarjetas",
           "scan_interval": "Actualización de datos en vivo (minutos)",
-          "enable_control": "Activar control remoto (cambia los ajustes reales del inversor)",
-          "station_list_interval": "Descubrir estaciones (minutos)",
+          "enable_control": "Activar control remoto (modifica ajustes reales del inversor)",
+          "station_list_interval": "Descubrir plantas (minutos)",
           "device_readings_interval": "Lecturas del inversor (minutos)",
           "daily_history_interval": "Totales de energía de hoy (minutos)",
           "history_interval": "Historial completo (minutos)",
@@ -60,9 +60,188 @@
       }
     },
     "error": {
-      "auth_failed": "Error de autenticación. Revisa el usuario/correo, la contraseña, el App ID, el App Secret y la URL base.",
-      "no_stations_found": "Autenticación correcta, pero no hay plantas accesibles. Las cuentas de instalador deben indicar un ID de empresa válido.",
-      "invalid_base_url": "Utiliza una URL HTTPS oficial de la API de desarrolladores de Deye Cloud para tu región."
+      "auth_failed": "Error de autenticación. Comprueba el usuario/correo, contraseña, ID y secreto de la aplicación y URL de la API.",
+      "no_stations_found": "Autenticación correcta, pero no hay plantas accesibles. Las cuentas de instalador necesitan un ID de empresa válido.",
+      "invalid_base_url": "Utiliza la URL HTTPS oficial de la API de Deye Cloud correspondiente a tu región."
+    }
+  },
+  "services": {
+    "set_time_of_use": {
+      "name": "Definir horario de uso",
+      "description": "Sustituye los seis periodos del inversor y activa o desactiva el horario. Requiere control remoto.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de serie del inversor"
+        },
+        "enabled": {
+          "name": "Activado"
+        },
+        "days": {
+          "name": "Días"
+        },
+        "slots": {
+          "name": "Periodos"
+        }
+      }
+    },
+    "set_battery_strategy": {
+      "name": "Definir estrategia de batería",
+      "description": "Aplica una estrategia que sustituye los seis periodos horarios. Requiere control remoto.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de serie del inversor"
+        },
+        "strategy": {
+          "name": "Estrategia"
+        },
+        "confirm_schedule_overwrite": {
+          "name": "Confirmar sobrescritura de los seis periodos"
+        },
+        "target_soc": {
+          "name": "SOC objetivo"
+        },
+        "power": {
+          "name": "Potencia"
+        },
+        "work_mode": {
+          "name": "Modo de funcionamiento"
+        }
+      }
+    },
+    "read_settings": {
+      "name": "Leer ajustes",
+      "description": "Lee los ajustes del inversor, incluidos los registros y valores disponibles.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de serie del inversor"
+        }
+      }
+    },
+    "set_tou_schedule": {
+      "name": "Actualizar periodos horarios",
+      "description": "Actualiza solo los campos indicados de los seis periodos y conserva los demás.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de serie del inversor"
+        },
+        "slots": {
+          "name": "Seis periodos"
+        }
+      }
+    },
+    "set_tou_days": {
+      "name": "Definir días del horario",
+      "description": "Activa o desactiva el horario en los días seleccionados.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de serie del inversor"
+        },
+        "enabled": {
+          "name": "Activado"
+        },
+        "days": {
+          "name": "Días"
+        }
+      }
+    },
+    "set_grid_peak_shaving": {
+      "name": "Limitación de picos de red",
+      "description": "Activa la limitación de picos y establece opcionalmente el límite en vatios.",
+      "fields": {
+        "device_id": {
+          "name": "Inversor"
+        },
+        "device_sn": {
+          "name": "Número de serie del inversor"
+        },
+        "enabled": {
+          "name": "Activado"
+        },
+        "power": {
+          "name": "Límite (W)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "tou_soc": {
+        "name": "SOC del periodo {slot}"
+      },
+      "tou_power": {
+        "name": "Potencia del periodo {slot}"
+      },
+      "tou_voltage": {
+        "name": "Tensión del periodo {slot}"
+      },
+      "max_charge_current": {
+        "name": "Corriente máxima de carga"
+      },
+      "max_discharge_current": {
+        "name": "Corriente máxima de descarga"
+      },
+      "grid_charge_current": {
+        "name": "Corriente de carga de red"
+      },
+      "max_sell_power": {
+        "name": "Potencia máxima de exportación"
+      },
+      "max_solar_power": {
+        "name": "Potencia solar máxima"
+      }
+    },
+    "time": {
+      "tou_time": {
+        "name": "Inicio del periodo {slot}"
+      }
+    },
+    "switch": {
+      "tou_grid_charge": {
+        "name": "Carga de red del periodo {slot}"
+      },
+      "tou_generation": {
+        "name": "Carga del generador del periodo {slot}"
+      },
+      "grid_charge": {
+        "name": "Carga de red"
+      },
+      "solar_sell": {
+        "name": "Exportación solar"
+      },
+      "time_of_use": {
+        "name": "Horario de uso"
+      }
+    },
+    "select": {
+      "work_mode": {
+        "name": "Modo de funcionamiento"
+      },
+      "energy_pattern": {
+        "name": "Prioridad energética"
+      }
+    },
+    "button": {
+      "solar_sell_enable": {
+        "name": "Activar exportación solar"
+      },
+      "solar_sell_disable": {
+        "name": "Desactivar exportación solar"
+      }
     }
   }
 }

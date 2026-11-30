@@ -64,5 +64,71 @@
       "no_stations_found": "Xác thực thành công nhưng không truy cập được trạm nào. Tài khoản installer cần chọn đúng Company ID.",
       "invalid_base_url": "Hãy sử dụng URL HTTPS chính thức của API nhà phát triển Deye Cloud cho khu vực của bạn."
     }
+  },
+  "entity": {
+    "number": {
+      "tou_soc": {
+        "name": "SOC khung giờ {slot}"
+      },
+      "tou_power": {
+        "name": "Công suất khung giờ {slot}"
+      },
+      "tou_voltage": {
+        "name": "Điện áp khung giờ {slot}"
+      },
+      "max_charge_current": {
+        "name": "Dòng sạc tối đa"
+      },
+      "max_discharge_current": {
+        "name": "Dòng xả tối đa"
+      },
+      "grid_charge_current": {
+        "name": "Dòng sạc lưới"
+      },
+      "max_sell_power": {
+        "name": "Công suất phát lưới tối đa"
+      },
+      "max_solar_power": {
+        "name": "Công suất mặt trời tối đa"
+      }
+    },
+    "time": {
+      "tou_time": {
+        "name": "Giờ bắt đầu khung {slot}"
+      }
+    },
+    "switch": {
+      "tou_grid_charge": {
+        "name": "Sạc từ lưới khung {slot}"
+      },
+      "tou_generation": {
+        "name": "Sạc từ máy phát khung {slot}"
+      },
+      "grid_charge": {
+        "name": "Sạc từ lưới"
+      },
+      "solar_sell": {
+        "name": "Bán điện mặt trời"
+      },
+      "time_of_use": {
+        "name": "Thời gian sử dụng"
+      }
+    },
+    "select": {
+      "work_mode": {
+        "name": "Chế độ vận hành"
+      },
+      "energy_pattern": {
+        "name": "Ưu tiên năng lượng"
+      }
+    },
+    "button": {
+      "solar_sell_enable": {
+        "name": "Bật bán điện mặt trời"
+      },
+      "solar_sell_disable": {
+        "name": "Tắt bán điện mặt trời"
+      }
+    }
   }
 }
