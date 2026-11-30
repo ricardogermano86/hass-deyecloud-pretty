@@ -121,6 +121,14 @@
       "energy_pattern": {
         "name": "Energy pattern"
       }
+    },
+    "button": {
+      "solar_sell_enable": {
+        "name": "Enable solar export"
+      },
+      "solar_sell_disable": {
+        "name": "Disable solar export"
+      }
     }
   }
 }
