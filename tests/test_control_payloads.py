@@ -58,6 +58,48 @@ class TimeOfUseTests(unittest.TestCase):
         self.assertEqual("06:30", CP.normalize_time("6:30"))
         self.assertEqual("06:30", CP.normalize_time("06:30:00"))
 
+    def test_update_normalizes_every_slot_from_cloud_hhmm(self):
+        # /config/tou returns HHMM. Saving only an SOC edit must still
+        # convert every slot time to HH:mm on /order/sys/tou/update.
+        raw = [
+            {"time": time, "soc": 20, "power": 6000,
+             "enableGridCharge": i == 1, "enableGeneration": False,
+             "voltage": 52, "customField": "unchanged"}
+            for i, time in enumerate(("0100", "0300", "0700", "1300", "1700", "2100"))
+        ]
+        raw[1]["soc"] = 40
+        result = CP.format_tou_update_items(raw)
+        self.assertEqual(["01:00", "03:00", "07:00", "13:00", "17:00", "21:00"],
+                         [slot["time"] for slot in result])
+        self.assertEqual(40, result[1]["soc"])
+        self.assertTrue(result[1]["enableGridCharge"])
+        self.assertEqual(52, result[1]["voltage"])
+        self.assertEqual("unchanged", result[1]["customField"])
+        self.assertEqual("0300", raw[1]["time"])  # Never mutate cached schedule.
+        self.assertTrue(all(result[i]["soc"] == raw[i]["soc"] for i in range(6)))
+        self.assertTrue(all(result[i]["power"] == raw[i]["power"] for i in range(6)))
+
+    def test_update_preserves_already_formatted_times(self):
+        slots = _slots()
+        result = CP.format_tou_update_items(slots)
+        self.assertEqual([x["time"] for x in slots], [x["time"] for x in result])
+        self.assertEqual(slots, result)
+        self.assertIsNot(slots[0], result[0])
+
+    def test_update_rejects_bad_times_without_an_api_request(self):
+        base = _slots()
+        for bad in ("2500", "03:60", "03:07", "", "abc"):
+            slots = [dict(x) for x in base]
+            slots[1]["time"] = bad
+            with self.subTest(bad=bad), self.assertRaises(CP.ControlPayloadError):
+                CP.format_tou_update_items(slots)
+        repeated = [dict(x) for x in base]
+        repeated[1]["time"] = "0000"
+        with self.assertRaises(CP.ControlPayloadError):
+            CP.format_tou_update_items(repeated)
+        with self.assertRaises(CP.ControlPayloadError):
+            CP.format_tou_update_items(base[:-1])
+
     def test_days_default_to_whole_week_in_api_order(self):
         self.assertEqual(list(CP.WEEK_DAYS), CP.normalize_days(None))
         self.assertEqual(["SUNDAY", "FRIDAY"], CP.normalize_days(["friday", "SUNDAY"]))
