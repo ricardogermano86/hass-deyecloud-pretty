@@ -188,6 +188,21 @@
       },
       "tou_voltage": {
         "name": "Tension de la plage {slot}"
+      },
+      "max_charge_current": {
+        "name": "Courant de charge maximal"
+      },
+      "max_discharge_current": {
+        "name": "Courant de décharge maximal"
+      },
+      "grid_charge_current": {
+        "name": "Courant de charge réseau"
+      },
+      "max_sell_power": {
+        "name": "Puissance d’exportation maximale"
+      },
+      "max_solar_power": {
+        "name": "Puissance solaire maximale"
       }
     },
     "time": {
@@ -201,6 +216,23 @@
       },
       "tou_generation": {
         "name": "Charge générateur de la plage {slot}"
+      },
+      "grid_charge": {
+        "name": "Charge réseau"
+      },
+      "solar_sell": {
+        "name": "Exportation solaire"
+      },
+      "time_of_use": {
+        "name": "Plages horaires"
+      }
+    },
+    "select": {
+      "work_mode": {
+        "name": "Mode de fonctionnement"
+      },
+      "energy_pattern": {
+        "name": "Priorité énergétique"
       }
     }
   }
