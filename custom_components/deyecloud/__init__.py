@@ -20,7 +20,7 @@ from .services import async_register_services
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON]
-CONTROL_PLATFORMS: list[Platform] = [Platform.SWITCH, Platform.SELECT, Platform.NUMBER]
+CONTROL_PLATFORMS: list[Platform] = [Platform.SWITCH, Platform.SELECT, Platform.NUMBER, Platform.TIME]
 # Each read is a command delivered to the inverter, so keep it infrequent.
 SETTINGS_REFRESH_INTERVAL = timedelta(minutes=30)
 
