@@ -37,6 +37,7 @@ from .const import (
 from .data import (
     _DAILY_ZERO_RECORD_KEYS,
     batched_device_serials,
+    recover_today_from_device_measurements,
     derive_today_from_month as _derive_today_from_month,
     empty_daily_record as _empty_daily_record,
     optimizer_average_power as _optimizer_average_power,
@@ -1053,6 +1054,19 @@ class DeyeCloudCoordinator(DataUpdateCoordinator):
                         data["devices"][sn] = device
         except Exception as exc:
             _LOGGER.error("Error updating devices for station %s: %s", station_id, exc)
+
+        # Deye's station/history sometimes omits today's bucket at month-end,
+        # even though /device/latest provides today's inverter counters.
+        today_key = dt_util.now().date().isoformat()
+        today_before = data["daily"].get(today_key)
+        recovered = recover_today_from_device_measurements(
+            today_key, today_before, data["devices"]
+        )
+        if recovered is not None and recovered != today_before:
+            data["daily"][today_key] = recovered
+            _LOGGER.debug(
+                "Recovered station %s daily energy from device readings", station_id
+            )
 
         try:
             await self._async_update_optimizers(session, station_id, base_url, station_info, data)
