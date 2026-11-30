@@ -17,6 +17,8 @@ from .control_payloads import (
     build_modbus_read,
     decode_energy_pattern,
     decode_settings,
+    format_tou_update_items,
+    ControlPayloadError,
     order_finished,
     order_succeeded,
     parse_modbus_read,
@@ -233,20 +235,15 @@ class DeyeCloudController:
             if not isinstance(previous, list) or len(previous) != 6:
                 raise DeyeCloudControlError("TOU schedule unavailable; refusing to overwrite unknown slots")
             slots = [{**old, **patch} for old, patch in zip(previous, changes)]
-            def minutes(slot):
-                value = str(slot.get("time", "")).replace(":", "")
-                if len(value) != 4 or not value.isdigit():
-                    raise DeyeCloudControlError("TOU slot start times must be HH:MM")
-                hh, mm = int(value[:2]), int(value[2:])
-                if hh > 23 or mm > 59 or mm % 5:
-                    raise DeyeCloudControlError("Invalid TOU time or not a 5-minute step")
-                return hh * 60 + mm
-
-            times = [minutes(slot) for slot in slots]
-            if times != sorted(set(times)) or len(times) != 6:
-                raise DeyeCloudControlError("TOU slot start times must be strictly increasing")
+            # Match maxbanton/hass-deye-cloud: every time in the full-table
+            # update must be HH:mm, even when only an SOC value was edited.
+            try:
+                api_slots = format_tou_update_items(slots)
+            except ControlPayloadError as exc:
+                raise DeyeCloudControlError(str(exc)) from exc
             await self.async_command(
-                "/order/sys/tou/update", {"deviceSn": sn, "timeUseSettingItems": slots}
+                "/order/sys/tou/update",
+                {"deviceSn": sn, "timeUseSettingItems": api_slots},
             )
             self._pending_tou[sn] = (slots, time.monotonic())
             self.settings.setdefault(sn, {})["time_of_use_slots"] = slots
