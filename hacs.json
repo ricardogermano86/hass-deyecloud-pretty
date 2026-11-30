@@ -1,7 +1,7 @@
 {
   "name": "DeyeCloud Pretty",
   "domain": "deyecloud",
-  "version": "2.8.0",
+  "version": "2.8.1",
   "homeassistant": "2024.11.0",
   "codeowners": [
     "@heavenknows1978"
