@@ -78,6 +78,7 @@ _TOU_KEYS = {
 SET_BATTERY_STRATEGY_SCHEMA = vol.Schema({
     **_TARGET,
     vol.Required("strategy"): vol.In(STRATEGIES),
+    vol.Required("confirm_schedule_overwrite"): vol.In([True]),
     vol.Required("target_soc"): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
     vol.Optional("power"): vol.All(vol.Coerce(int), vol.Range(min=0)),
     vol.Optional("work_mode"): vol.In(WORK_MODES),
@@ -139,6 +140,10 @@ async def _async_set_time_of_use(hass: HomeAssistant, call: ServiceCall) -> None
 
 async def _async_set_battery_strategy(hass: HomeAssistant, call: ServiceCall) -> None:
     entry_data, sn = _resolve_target(hass, call)
+    # This action deliberately replaces all six TOU periods. Make that
+    # destructive effect explicit rather than surprising an automation user.
+    if call.data.get("confirm_schedule_overwrite") is not True:
+        raise ServiceValidationError("Confirm that all six existing Time Of Use slots may be overwritten")
     max_power = entry_data["inverters"][sn]["max_power"]
     try:
         payload = build_strategy_payload(
