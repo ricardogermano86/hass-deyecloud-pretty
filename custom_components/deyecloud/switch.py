@@ -97,6 +97,9 @@ class DeyeTimeOfUseSwitch(_DeyeSwitch):
         if slots:
             attrs["slots"] = slots
             attrs["schedule"] = slots
+        attrs["tou_verification"] = self._controller.tou_verification.get(
+            self._device_sn, "not_checked"
+        )
         return attrs
 
     def _payload(self, on: bool) -> dict:
