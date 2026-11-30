@@ -177,5 +177,31 @@
         }
       }
     }
+  },
+  "entity": {
+    "number": {
+      "tou_soc": {
+        "name": "SOC von Zeitfenster {slot}"
+      },
+      "tou_power": {
+        "name": "Leistung von Zeitfenster {slot}"
+      },
+      "tou_voltage": {
+        "name": "Spannung von Zeitfenster {slot}"
+      }
+    },
+    "time": {
+      "tou_time": {
+        "name": "Startzeit von Zeitfenster {slot}"
+      }
+    },
+    "switch": {
+      "tou_grid_charge": {
+        "name": "Netzladung von Zeitfenster {slot}"
+      },
+      "tou_generation": {
+        "name": "Generatorladung von Zeitfenster {slot}"
+      }
+    }
   }
 }
