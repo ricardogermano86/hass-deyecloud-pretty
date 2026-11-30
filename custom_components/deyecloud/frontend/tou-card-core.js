@@ -14,7 +14,7 @@ const touT = (hass, key, values = {}) => {
     (state) => state?.attributes?.deyecloud_card_language &&
       state.attributes.deyecloud_card_language !== "auto"
   )?.attributes?.deyecloud_card_language;
-  const language = String(configured || hass?.language || hass?.locale?.language || "en")
+  const language = String(configured || hass?.language || hass?.locale?.language || document.documentElement?.lang || navigator.language || "en")
     .toLowerCase().split(/[-_]/)[0];
   const template = (TOU_STRINGS[language] || TOU_STRINGS.en)[key] || TOU_STRINGS.en[key] || key;
   return template.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
@@ -226,9 +226,9 @@ export function defineTouCard(adapter) {
           { name: "device", selector: { device: { integration: adapter.domain } } },
           { name: "title", selector: { text: {} } },
         ],
-        computeLabel: (field) => ({ device: "Inverter", title: "Title" })[field.name],
+        computeLabel: (field) => ({ device: touT(null, "device"), title: touT(null, "editorTitle") })[field.name],
         computeHelper: (field) =>
-          field.name === "device" ? "Leave empty to use the first inverter found." : undefined,
+          field.name === "device" ? touT(null, "editorHint") : undefined,
       };
     }
 
