@@ -226,3 +226,50 @@ def optimizer_average_power(
     if online is False or elapsed >= OPTIMIZER_IDLE_SECONDS:
         power = 0.0
     return {"power": power, "power_since": since, "power_kwh": base}
+
+# Device-level counters are supplied by /device/latest, separately from
+# station /history. They are useful when the current day's station bucket is
+# absent on the last day of a month. Field names follow the OpenAPI device
+# measure-point keys (also used by maxbanton/hass-deye-cloud).
+_DEVICE_DAILY_KEYS = {
+    "generationValue": ("PVDailyPowerGenerationActive", "DailyActiveProduction"),
+    "consumptionValue": ("DailyConsumption",),
+    "gridValue": ("DailyGridFeedIn",),
+    "purchaseValue": ("DailyEnergyPurchased",),
+    "chargeValue": ("DailyChargingEnergy",),
+    "dischargeValue": ("DailyDischargingEnergy",),
+}
+
+
+def recover_today_from_device_measurements(day, record, devices):
+    """Fill unavailable station daily fields from device counters.
+
+    Never replace a genuine station-history record containing zeros. An
+    integration-generated placeholder (or missing station record) is the
+    only basis for fallback. Retain the greater value within the same day to
+    prevent stale cloud snapshots from lowering an energy counter.
+    """
+    if record and not record.get("_deyecloud_placeholder"):
+        return record
+    totals = {}
+    for device in (devices or {}).values():
+        if device.get("deviceType") not in ("INVERTER", "MICRO_INVERTER"):
+            continue
+        readings = {
+            item.get("key"): item.get("value")
+            for item in device.get("dataList", [])
+            if isinstance(item, dict) and item.get("key")
+        }
+        for key, candidates in _DEVICE_DAILY_KEYS.items():
+            value = next((_numeric_value(readings, candidate) for candidate in candidates
+                          if _numeric_value(readings, candidate) is not None), None)
+            if value is not None and value >= 0:
+                totals[key] = totals.get(key, 0.0) + value
+    if not totals:
+        return record
+    merged = dict(record or {"date": day})
+    for key, value in totals.items():
+        merged[key] = round(max(float(merged.get(key) or 0), value), 2)
+    merged.pop("_deyecloud_placeholder", None)
+    merged["_deyecloud_device_fallback"] = True
+    return merged
