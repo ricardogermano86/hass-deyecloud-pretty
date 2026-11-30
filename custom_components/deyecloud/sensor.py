@@ -38,6 +38,7 @@ from .const import (
 from .data import (
     _DAILY_ZERO_RECORD_KEYS,
     batched_device_serials,
+    device_energy_state_class,
     recover_today_from_device_measurements,
     derive_today_from_month as _derive_today_from_month,
     empty_daily_record as _empty_daily_record,
@@ -1598,10 +1599,9 @@ async def async_setup_entry(
                 unit_device_class = None
                 unit_state_class = None
 
-                if unit == "kWh":
+                if unit in ("kWh", "Wh", "MWh"):
                     unit_device_class = "energy"
-                    # Safer default unless a key is known to be a lifetime counter.
-                    unit_state_class = "total"
+                    unit_state_class = device_energy_state_class(key, unit)
                 elif unit == "W":
                     unit_device_class = "power"
                     unit_state_class = "measurement"

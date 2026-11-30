@@ -20,7 +20,7 @@ jobs:
       - run: node --check custom_components/deyecloud/frontend/deyecloud-tou-card.js
       - run: node --check custom_components/deyecloud/frontend/tou-card-core.js
       - run: python -m compileall -q custom_components/deyecloud
-      - run: python -m unittest discover -s tests -p 'test_control_payloads.py'
+      - run: python -m unittest discover -s tests -p 'test_*.py'
       - run: |
           python - <<'PY'
           import json, pathlib, re

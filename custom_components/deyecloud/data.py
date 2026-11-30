@@ -279,3 +279,39 @@ def recover_today_from_device_measurements(day, record, devices):
     merged.pop("_deyecloud_placeholder", None)
     merged["_deyecloud_device_fallback"] = True
     return merged
+
+
+# /device/latest reports these as meters accumulated since local midnight.
+# Home Assistant must detect their daily reset, not treat it as consumed
+# negative energy. This is intentionally a specific allowlist so unknown
+# kWh points keep their previous metadata until their semantics are known.
+DAILY_DEVICE_ENERGY_KEYS = frozenset({
+    "PVDailyPowerGenerationActive",
+    "DailyActiveProduction",
+    "DailyEnergyPurchased",
+    "DailyConsumption",
+    "DailyChargingEnergy",
+    "DailyDischargingEnergy",
+    "DailyGridFeedIn",
+    "DailyProductionGenerator",
+})
+
+
+def device_energy_state_class(key: str | None, unit: str | None) -> str | None:
+    """Choose correct Home Assistant state class for known energy counters.
+
+    Use TOTAL_INCREASING for daily meters that reset to zero at midnight and
+    for known cumulative lifetime energy counters. Legacy unknown kWh fields
+    remain TOTAL rather than being incorrectly classified as monotonic.
+    """
+    if unit not in ("kWh", "Wh", "MWh"):
+        return None
+    if key in DAILY_DEVICE_ENERGY_KEYS or (
+        key and (
+            key.startswith("Cumulative")
+            or key.startswith("PVCumulative")
+            or key in ("TotalChargeEnergy", "TotalDischargeEnergy")
+        )
+    ):
+        return "total_increasing"
+    return "total"
