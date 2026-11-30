@@ -224,6 +224,18 @@ class DeyeCloudController:
             if not isinstance(previous, list) or len(previous) != 6:
                 raise DeyeCloudControlError("TOU schedule unavailable; refusing to overwrite unknown slots")
             slots = [{**old, **patch} for old, patch in zip(previous, changes)]
+            def minutes(slot):
+                value = str(slot.get("time", "")).replace(":", "")
+                if len(value) != 4 or not value.isdigit():
+                    raise DeyeCloudControlError("TOU slot start times must be HH:MM")
+                hh, mm = int(value[:2]), int(value[2:])
+                if hh > 23 or mm > 59 or mm % 5:
+                    raise DeyeCloudControlError("Invalid TOU time or not a 5-minute step")
+                return hh * 60 + mm
+
+            times = [minutes(slot) for slot in slots]
+            if times != sorted(set(times)) or len(times) != 6:
+                raise DeyeCloudControlError("TOU slot start times must be strictly increasing")
             await self.async_command(
                 "/order/sys/tou/update", {"deviceSn": sn, "timeUseSettingItems": slots}
             )
