@@ -58,6 +58,33 @@ class TimeOfUseTests(unittest.TestCase):
         self.assertEqual("06:30", CP.normalize_time("6:30"))
         self.assertEqual("06:30", CP.normalize_time("06:30:00"))
 
+    def test_tou_readback_matches_cloud_time_and_numeric_strings(self):
+        desired = [
+            {"time": time, "soc": 20, "power": 6000,
+             "enableGridCharge": i == 1, "enableGeneration": False}
+            for i, time in enumerate(("01:00", "03:00", "07:00", "13:00", "17:00", "21:00"))
+        ]
+        actual = [
+            {**slot, "time": slot["time"].replace(":", ""),
+             "power": "6000", "soc": "20"}
+            for slot in desired
+        ]
+        self.assertTrue(CP.tou_slots_match(actual, desired))
+
+    def test_tou_readback_detects_unpersisted_soc_or_charge_flag(self):
+        desired = [
+            {"time": time, "soc": 20, "power": 6000,
+             "enableGridCharge": False, "enableGeneration": False}
+            for time in ("01:00", "03:00", "07:00", "13:00", "17:00", "21:00")
+        ]
+        current = [dict(x) for x in desired]
+        current[1]["soc"] = 60
+        self.assertFalse(CP.tou_slots_match(current, desired))
+        current[1]["soc"] = 20
+        current[1]["enableGridCharge"] = True
+        self.assertFalse(CP.tou_slots_match(current, desired))
+        self.assertFalse(CP.tou_slots_match(current[:5], desired))
+
     def test_update_normalizes_every_slot_from_cloud_hhmm(self):
         # /config/tou returns HHMM. Saving only an SOC edit must still
         # convert every slot time to HH:mm on /order/sys/tou/update.
