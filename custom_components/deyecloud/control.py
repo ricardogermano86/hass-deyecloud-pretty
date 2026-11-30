@@ -133,27 +133,36 @@ class DeyeCloudController:
         Returns the raw register map (hex address -> value) reported by the
         inverter, plus the decoded /config/system values where supported.
         """
-        order = await self.async_command(
-            "/strategy/dynamicControl/read",
-            {"deviceSn": str(device_sn)},
-        )
-        registers = order.get("analysisResult")
-        if isinstance(registers, str):
-            try:
-                registers = json.loads(registers)
-            except ValueError:
-                registers = {"raw": registers}
+        # TOU is independently readable via /config/tou. A temporary
+        # dynamic-control read error must not hide an otherwise valid schedule.
+        registers = {}
+        try:
+            order = await self.async_command(
+                "/strategy/dynamicControl/read", {"deviceSn": str(device_sn)}
+            )
+            registers = order.get("analysisResult") or {}
+            if isinstance(registers, str):
+                try:
+                    registers = json.loads(registers)
+                except ValueError:
+                    registers = {}
+        except DeyeCloudControlError as exc:
+            _LOGGER.debug("Dynamic settings read failed for %s: %s", device_sn, exc)
 
         result = {
             "device_sn": str(device_sn),
-            "registers": registers or {},
+            "registers": registers,
             "decoded": decode_settings(registers),
         }
-        system = await self.async_read_system(device_sn)
         try:
             result["tou"] = await self.async_read_tou(device_sn)
         except DeyeCloudControlError as exc:
-            _LOGGER.debug("Could not read TOU schedule of %s: %s", device_sn, exc)
+            _LOGGER.warning("Could not read TOU schedule for %s: %s", device_sn, exc)
+        try:
+            system = await self.async_read_system(device_sn)
+        except DeyeCloudControlError as exc:
+            _LOGGER.debug("Could not read system settings for %s: %s", device_sn, exc)
+            system = None
         if system:
             result["system"] = system
         return result

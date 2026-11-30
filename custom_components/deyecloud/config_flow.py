@@ -10,6 +10,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
     DOMAIN,
+    POLLING_DEFAULTS,
     CONF_USERNAME,
     CONF_PASSWORD,
     CONF_APP_ID,
@@ -88,6 +89,13 @@ def _data_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
             vol.Coerce(int),
             vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL),
         ),
+        # Separate refresh intervals appear in the existing Configure form.
+        **{
+            vol.Required(key, default=defaults.get(key, minutes)): vol.All(
+                vol.Coerce(int), vol.Range(min=1, max=1440)
+            )
+            for key, minutes in POLLING_DEFAULTS.items()
+        },
         vol.Required(
             CONF_ENABLE_CONTROL,
             default=defaults.get(CONF_ENABLE_CONTROL, False),

@@ -169,15 +169,21 @@ export function defineTouCard(adapter) {
     return Array.isArray(raw) ? adapter.readSchedule(raw) : null;
   };
 
-  const touSwitches = (hass, device) =>
-    Object.values(hass.entities || {})
-      .filter(
-        (e) =>
-          e.platform === adapter.domain &&
-          e.entity_id.startsWith("switch.") &&
-          (!device || e.device_id === device) &&
-          Array.isArray(hass.states[e.entity_id]?.attributes?.schedule),
-      );
+  // Discover TOU switches even before Deye Cloud has returned the six-slot table.
+  const touSwitches = (hass, device) => {
+    const registry = Object.values(hass.entities || {});
+    return Object.entries(hass.states || {})
+      .filter(([id, state]) => {
+        if (!id.startsWith("switch.")) return false;
+        if (state.attributes?.control_key !== "time_of_use") return false;
+        const entry = registry.find(e => e.entity_id === id);
+        return !device || entry?.device_id === device;
+      })
+      .map(([entity_id]) => ({
+        entity_id,
+        device_id: registry.find(e => e.entity_id === entity_id)?.device_id,
+      }));
+  };
 
   class TouCard extends HTMLElement {
     constructor() {
@@ -238,7 +244,9 @@ export function defineTouCard(adapter) {
     set hass(hass) {
       this._hass = hass;
       const [entry] = touSwitches(hass, this._config?.device);
-      if ((entry?.entity_id ?? null) !== this._entityId) {
+      const ready = !!(entry?.entity_id && scheduleOf(hass, entry.entity_id));
+      if ((entry?.entity_id ?? null) !== this._entityId || ready !== this._scheduleReady) {
+        this._scheduleReady = ready;
         this._entityId = entry?.entity_id ?? null;
         this._deviceId = entry?.device_id ?? null;
         this._build();
@@ -273,10 +281,14 @@ export function defineTouCard(adapter) {
       this._pending.clear();
 
       if (!this._entityId) {
-        card.append(h("div", { class: "note", text: `No ${adapter.name} schedule found.` }));
+        card.append(h("div", { class: "note", text: "Time Of Use controls are unavailable. Enable Remote Control under DeyeCloud Pretty Configure, then reload the integration." }));
         return;
       }
 
+      if (!scheduleOf(this._hass, this._entityId)) {
+        card.append(h("div", { class: "note", text: "TOU switch detected, but its six-slot schedule is not available yet. Check the integration logs or run Read Settings." }));
+        return;
+      }
       this._stateEl = h("span", { class: "state" });
       card.append(
         h("label", { class: "head" },

@@ -14,6 +14,7 @@ from .const import (
     CONF_APP_SECRET,
     CONF_BASE_URL,
     CONF_COMPANY_ID,
+    CONF_ENABLE_CONTROL,
 )
 from .api import async_get_token, async_control_solar_sell
 
@@ -88,8 +89,10 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Solar Sell buttons dynamically."""
+    """Set up Solar Sell buttons only if remote control is enabled."""
     config = entry.data
+    if not config.get(CONF_ENABLE_CONTROL, False):
+        return
 
     username = config.get(CONF_USERNAME)
     password = config.get(CONF_PASSWORD)
@@ -197,6 +200,11 @@ class DeyeSolarSellButton(ButtonEntity):
         self._company_id = company_id
         self._device_sn = device_sn
         self._is_enable = is_enable
+        self._entry_id = next(
+            (entry.entry_id for entry in hass.config_entries.async_entries(DOMAIN)
+             if entry.data.get(CONF_USERNAME) == username
+             and entry.data.get(CONF_APP_ID) == app_id), None
+        )
 
         self._attr_name = f"Deye Solar Sell {action_name}"
         self._attr_unique_id = f"{device_sn}_solar_sell_{action_name.lower()}_btn"
@@ -213,7 +221,13 @@ class DeyeSolarSellButton(ButtonEntity):
         }
 
     async def async_press(self) -> None:
-        """Handle button press."""
+        """Handle button press, rejecting writes if the control option was disabled."""
+        from homeassistant.exceptions import HomeAssistantError
+
+        entry = self.hass.config_entries.async_get_entry(self._entry_id) if self._entry_id else None
+        if not entry or not entry.data.get(CONF_ENABLE_CONTROL, False):
+            raise HomeAssistantError("Remote control is disabled for this DeyeCloud entry")
+
         session = async_get_clientsession(self.hass)
 
         try:

@@ -287,3 +287,12 @@ Fields include time, power, battery SOC, grid charging and generator charging. T
 Additional actions: `deyecloud.set_tou_days` (weekday selection) and `deyecloud.set_grid_peak_shaving`. Existing `deyecloud.set_time_of_use`, strategies, cards and entities remain available. **Do not remove the other Deye integration until real inverter read/write tests confirm parity.**
 
 The TOU card core is adapted from [maxbanton/hass-deye-cloud](https://github.com/maxbanton/hass-deye-cloud), copyright Maksym Leonov, licensed under MIT; see [third-party license](THIRD_PARTY_NOTICES.md).
+
+
+## v2.8.1 — configurable polling and TOU entities
+
+The existing **Configure** screen now exposes independent polling intervals (minutes) for station inventory, device readings, daily data, full/current-month history, device inventory, optimizer readings and inverter settings. The existing live station polling interval is unchanged.
+
+With **Enable Remote Control** active, the inverter now exposes six sets of HA **number**, **time** and **switch** entities for Time of Use (SOC, power, start time, grid and generator charging; voltage where supported). Each write uses a full read/merge/write to preserve the rest of the schedule. The TOU card now distinguishes an undiscovered switch from an unread schedule. If controls are disabled, enable them in Configure and reload; if schedules remain empty, inspect logs for /config/tou errors.
+
+Today's energy counters can fall back to the Deye `/device/latest` counters when station history is missing, including month-end. Only stations with a missing or placeholder daily total use this fallback. Verify against the official Deye Cloud app before relying on long-term HA Energy statistics.

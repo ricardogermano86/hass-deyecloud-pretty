@@ -6,6 +6,7 @@ from homeassistant.const import UnitOfElectricCurrent, UnitOfPower
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .tou_entities import tou_numbers
 from .const import DOMAIN
 from .control_entity import DeyeControlEntity
 
@@ -29,6 +30,8 @@ async def async_setup_entry(
             DeyePowerNumber(entry_data, sn, "MAX_SELL_POWER", "max_sell_power", "Max sell power", "mdi:transmission-tower-export"),
             DeyePowerNumber(entry_data, sn, "MAX_SOLAR_POWER", "max_solar_power", "Max solar power", "mdi:solar-power-variant"),
         ])
+    for sn in entry_data["inverters"]:
+        entities.extend(tou_numbers(entry_data, sn))
     async_add_entities(entities)
 
 

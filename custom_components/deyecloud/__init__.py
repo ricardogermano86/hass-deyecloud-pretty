@@ -11,7 +11,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import CONF_ENABLE_CONTROL, DOMAIN
+from .const import CONF_ENABLE_CONTROL, DOMAIN, POLLING_DEFAULTS
 from .control import DeyeCloudControlError, DeyeCloudController
 from .control_entity import control_inverters
 from .sensor import DeyeCloudCoordinator
@@ -20,11 +20,11 @@ from .services import async_register_services
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON]
-CONTROL_PLATFORMS: list[Platform] = [Platform.SWITCH, Platform.SELECT, Platform.NUMBER]
+CONTROL_PLATFORMS: list[Platform] = [Platform.SWITCH, Platform.SELECT, Platform.NUMBER, Platform.TIME]
 # Each read is a command delivered to the inverter, so keep it infrequent.
 SETTINGS_REFRESH_INTERVAL = timedelta(minutes=30)
 
-CARD_VERSION = "2.8.0"
+CARD_VERSION = "2.8.1"
 CARD_STATIC_URL = "/deyecloud/frontend"
 CARD_MODULE_URL = (
     f"{CARD_STATIC_URL}/deyecloud-energy-flow-card.js?v={CARD_VERSION}"
@@ -105,7 +105,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         _schedule_refresh()
         entry.async_on_unload(
-            async_track_time_interval(hass, _schedule_refresh, SETTINGS_REFRESH_INTERVAL)
+            async_track_time_interval(hass, _schedule_refresh, timedelta(minutes=max(15, int(entry.data.get('settings_interval', POLLING_DEFAULTS['settings_interval'])))))
         )
 
     return True
