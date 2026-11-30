@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Conectar con DeyeCloud",
-        "description": "Introduce tus credenciales de la OpenAPI de DeyeCloud.",
+        "description": "Las lecturas en vivo se actualizan en el ciclo principal. Los demás grupos se consultan cuando corresponde. Aumentar los intervalos reduce las solicitudes a Deye Cloud. El control remoto permite modificar ajustes reales del inversor.",
         "data": {
           "username": "Usuario o correo electrónico",
           "password": "Contraseña",
@@ -13,8 +13,16 @@
           "start_month": "Mes de inicio",
           "company_id": "ID de empresa (opcional)",
           "card_language": "Idioma de la tarjeta",
-          "scan_interval": "Intervalo de actualización (minutos)",
-          "enable_control": "Activar control remoto (cambia los ajustes reales del inversor)"
+          "scan_interval": "Actualización de datos en vivo (minutos)",
+          "enable_control": "Activar control remoto (cambia los ajustes reales del inversor)",
+          "station_list_interval": "Descubrir estaciones (minutos)",
+          "device_readings_interval": "Lecturas del inversor (minutos)",
+          "daily_history_interval": "Totales de energía de hoy (minutos)",
+          "history_interval": "Historial completo (minutos)",
+          "current_month_interval": "Totales del mes actual (minutos)",
+          "device_list_interval": "Descubrir dispositivos (minutos)",
+          "optimizer_interval": "Datos de optimizadores (minutos)",
+          "settings_interval": "Lectura de ajustes del inversor (minutos)"
         }
       }
     },
@@ -27,7 +35,7 @@
     "step": {
       "init": {
         "title": "Configurar DeyeCloud",
-        "description": "Actualiza las credenciales de la OpenAPI de DeyeCloud, el idioma de la tarjeta y el intervalo de consulta. Aumenta el intervalo si alcanzas las cuotas de la API de DeyeCloud.",
+        "description": "Las lecturas en vivo se actualizan en el ciclo principal. Los demás grupos se consultan cuando corresponde. Aumentar los intervalos reduce las solicitudes a Deye Cloud. El control remoto permite modificar ajustes reales del inversor.",
         "data": {
           "username": "Usuario o correo electrónico",
           "password": "Contraseña",
@@ -37,8 +45,16 @@
           "start_month": "Mes de inicio",
           "company_id": "ID de empresa (opcional)",
           "card_language": "Idioma de la tarjeta",
-          "scan_interval": "Intervalo de actualización (minutos)",
-          "enable_control": "Activar control remoto (cambia los ajustes reales del inversor)"
+          "scan_interval": "Actualización de datos en vivo (minutos)",
+          "enable_control": "Activar control remoto (cambia los ajustes reales del inversor)",
+          "station_list_interval": "Descubrir estaciones (minutos)",
+          "device_readings_interval": "Lecturas del inversor (minutos)",
+          "daily_history_interval": "Totales de energía de hoy (minutos)",
+          "history_interval": "Historial completo (minutos)",
+          "current_month_interval": "Totales del mes actual (minutos)",
+          "device_list_interval": "Descubrir dispositivos (minutos)",
+          "optimizer_interval": "Datos de optimizadores (minutos)",
+          "settings_interval": "Lectura de ajustes del inversor (minutos)"
         }
       }
     },
