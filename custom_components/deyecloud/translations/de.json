@@ -188,6 +188,21 @@
       },
       "tou_voltage": {
         "name": "Spannung von Zeitfenster {slot}"
+      },
+      "max_charge_current": {
+        "name": "Maximaler Ladestrom"
+      },
+      "max_discharge_current": {
+        "name": "Maximaler Entladestrom"
+      },
+      "grid_charge_current": {
+        "name": "Netzladestrom"
+      },
+      "max_sell_power": {
+        "name": "Maximale Einspeiseleistung"
+      },
+      "max_solar_power": {
+        "name": "Maximale Solarleistung"
       }
     },
     "time": {
@@ -201,6 +216,23 @@
       },
       "tou_generation": {
         "name": "Generatorladung von Zeitfenster {slot}"
+      },
+      "grid_charge": {
+        "name": "Netzladung"
+      },
+      "solar_sell": {
+        "name": "Solareinspeisung"
+      },
+      "time_of_use": {
+        "name": "Zeitsteuerung"
+      }
+    },
+    "select": {
+      "work_mode": {
+        "name": "Betriebsmodus"
+      },
+      "energy_pattern": {
+        "name": "Energiepriorität"
       }
     }
   }
