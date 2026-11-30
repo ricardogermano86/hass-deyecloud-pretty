@@ -30,9 +30,9 @@ _LOGGER = logging.getLogger(__name__)
 # few seconds but can take a minute when the link is busy.
 ORDER_POLL_INTERVAL = 3
 ORDER_TIMEOUT = 90
-# Settings writes are idempotent, so a command the inverter did not answer
-# (seen as status 500 / error "540") is retried once.
-ORDER_ATTEMPTS = 2
+# Do not replay ambiguous commands: a timeout is not proof that the inverter
+# rejected the first write. Retrying could overwrite a later physical change.
+ORDER_ATTEMPTS = 1
 
 
 def settings_signal(device_sn: str) -> str:
@@ -96,6 +96,8 @@ class DeyeCloudController:
         lock = self._locks.setdefault(device_sn, asyncio.Lock())
         async with lock:
             last_error = "no response"
+            # Every remote order is submitted once. Any uncertain result must
+            # be reconciled by reading the inverter before a human retries.
             for attempt in range(1, ORDER_ATTEMPTS + 1):
                 response = await self._request("POST", path, payload)
                 if not response.get("success"):

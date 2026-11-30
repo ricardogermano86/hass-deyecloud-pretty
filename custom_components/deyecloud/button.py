@@ -16,7 +16,7 @@ from .const import (
     CONF_COMPANY_ID,
     CONF_ENABLE_CONTROL,
 )
-from .api import async_get_token, async_control_solar_sell
+from .api import async_get_token
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -221,39 +221,26 @@ class DeyeSolarSellButton(ButtonEntity):
         }
 
     async def async_press(self) -> None:
-        """Handle button press, rejecting writes if the control option was disabled."""
+        """Use the shared controller so Solar Sell gets confirmed order status."""
         from homeassistant.exceptions import HomeAssistantError
 
         entry = self.hass.config_entries.async_get_entry(self._entry_id) if self._entry_id else None
         if not entry or not entry.data.get(CONF_ENABLE_CONTROL, False):
             raise HomeAssistantError("Remote control is disabled for this DeyeCloud entry")
 
-        session = async_get_clientsession(self.hass)
+        entry_data = self.hass.data.get(DOMAIN, {}).get(entry.entry_id, {})
+        controller = entry_data.get("controller")
+        if controller is None or self._device_sn not in entry_data.get("inverters", {}):
+            raise HomeAssistantError("Solar Sell control is not available for this inverter")
 
         try:
-            token = await async_get_token(
-                session,
-                self._username,
-                self._password,
-                self._app_id,
-                self._app_secret,
-                self._base_url,
-                self._company_id,
+            await controller.async_command(
+                "/order/sys/solarSell/control",
+                {
+                    "deviceSn": self._device_sn,
+                    "action": "on" if self._is_enable else "off",
+                },
             )
-
-            await async_control_solar_sell(
-                session,
-                token,
-                self._base_url,
-                self._device_sn,
-                self._is_enable,
-            )
-
-            _LOGGER.info(
-                "Solar Sell %s command sent for device %s",
-                "enable" if self._is_enable else "disable",
-                self._device_sn,
-            )
-
-        except Exception as exc:
-            _LOGGER.error("Failed to press button %s: %s", self.name, exc)
+        except Exception:
+            _LOGGER.exception("Solar Sell command failed for %s", self._device_sn)
+            raise
