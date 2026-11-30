@@ -83,6 +83,12 @@ set_battery_strategy:
             - self_consumption
             - hold_soc
             - feed_in
+    confirm_schedule_overwrite:
+      name: Confirm overwriting all six TOU slots
+      description: Required acknowledgement that applying this strategy replaces the current time-of-use schedule and may alter work mode.
+      required: true
+      selector:
+        boolean:
     target_soc:
       name: Target SOC
       required: true
