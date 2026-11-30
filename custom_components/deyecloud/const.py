@@ -32,3 +32,16 @@ MAX_SCAN_INTERVAL = 60
 # Remote control entities/services (#13). Off by default because they change
 # real inverter and battery settings.
 CONF_ENABLE_CONTROL = "enable_control"
+
+# Refresh groups use minutes. Old config entries inherit these defaults.
+# Live station power continues using CONF_SCAN_INTERVAL (1 minute by default).
+POLLING_DEFAULTS = {
+    "station_list_interval": 60,
+    "device_readings_interval": 5,
+    "daily_history_interval": 5,
+    "history_interval": 360,
+    "current_month_interval": 15,
+    "device_list_interval": 60,
+    "optimizer_interval": 15,
+    "settings_interval": 30,
+}
