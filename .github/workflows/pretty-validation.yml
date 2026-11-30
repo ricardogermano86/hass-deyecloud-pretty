@@ -57,7 +57,7 @@ jobs:
                                  ('logo.png', 256), ('logo@2x.png', 512)]:
               path = root / 'brand' / name
               blob = path.read_bytes()
-              assert blob[:8] == b'\\x89PNG\\r\\n\\x1a\\n', path
+              assert blob[:8] == bytes((137, 80, 78, 71, 13, 10, 26, 10)), path
               width, height = struct.unpack('>II', blob[16:24])
               assert width >= minimum and height >= minimum, (path, width, height)
           PY
