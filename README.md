@@ -303,3 +303,22 @@ Today's energy counters can fall back to the Deye `/device/latest` counters when
 The bundled `brand/icon.svg` and `brand/logo.svg` carry the **DeyeCloud Pretty** solar/inverter identity. The SVG artwork is designed to work at different sizes; older PNG assets remain in the repository for compatibility until equivalent raster assets are reviewed.
 
 The Configure screen labels the live coordinator refresh separately from slower data-tier refreshes. The live interval is the scheduling tick: for instance, a five-minute device interval with a three-minute coordinator runs at the next tick, typically every six minutes. Increasing refresh times helps reduce API usage. Remote control does not become active unless explicitly enabled.
+
+## v2.8.6 — Time of Use read-back and energy-flow status
+
+A successful Deye command order is **not** proof that a TOU change persisted.
+After submitting a full six-slot update, the integration performs four read-only
+`/config/tou` checks over roughly 75 seconds, stopping as soon as the cloud
+reports all six requested slots. The TOU switch exposes a `tou_verification`
+attribute (`pending`, `confirmed`, `not_applied`, or `unverified`).
+The TOU dashboard card displays this status instead of always saying `Saved`.
+An unverified or mismatched schedule is **not retried automatically**. Cloud
+read-back may lag physical hardware; verify on the inverter when charging matters.
+
+The energy-flow card previously displayed net grid power from `wirePower`
+while labeling it `Balanced` if `purchasePower`/`gridPower` were missing.
+It now infers import or export only if the independent PV, home and battery
+measurements corroborate the net power magnitude (within tolerance). This can
+clarify scenarios where the inverter imports enough energy to power the home
+and charge the battery with little solar production. The integration does not
+change any inverter charging controls.
