@@ -72,6 +72,8 @@ def format_tou_update_items(slots: list[dict]) -> list[dict]:
             raw = f"{raw[:2]}:{raw[2:]}"
         try:
             normalized = normalize_time(raw)
+            if not _TIME_RE.fullmatch(normalized):
+                raise ValueError(f"Unrecognized TOU time: {raw!r}")
         except (ValueError, TypeError) as exc:
             raise ControlPayloadError(f"Invalid TOU time in slot {index}: {raw!r}") from exc
         hh, mm = map(int, normalized.split(":"))
