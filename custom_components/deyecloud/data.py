@@ -249,7 +249,7 @@ def recover_today_from_device_measurements(day, record, devices):
     only basis for fallback. Retain the greater value within the same day to
     prevent stale cloud snapshots from lowering an energy counter.
     """
-    if record and not record.get("_deyecloud_placeholder"):
+    if record and not record.get("_deyecloud_placeholder") and not record.get("_deyecloud_device_fallback"):
         # A derived month-end record may be all zero if the month bucket
         # is stale. Device counters then provide independent evidence.
         if not record.get("_deyecloud_derived") or any(
