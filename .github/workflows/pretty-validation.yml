@@ -31,6 +31,36 @@ jobs:
           for path in [root / 'icon.svg', root / 'brand' / 'icon.svg', root / 'brand' / 'logo.svg', pathlib.Path('brand/icon.svg'), pathlib.Path('brand/logo.svg')]:
               ET.parse(path)
           PY
+      - name: Validate translations and generated local brand PNGs
+        run: |
+          python - <<'PY'
+          import json, pathlib, struct
+          root = pathlib.Path('custom_components/deyecloud')
+          languages = ('en', 'pt', 'es', 'fr', 'de', 'ru', 'vi')
+          required = set(json.loads((root / 'translations/en.json').read_text())['config']['step']['user']['data'])
+          for language in languages:
+              data = json.loads((root / 'translations' / f'{language}.json').read_text())
+              for step in (data['config']['step']['user'], data['options']['step']['init']):
+                  assert required <= set(step['data']), language
+              for platform, keys in {'number': ('tou_soc', 'tou_power', 'tou_voltage', 'max_charge_current'),
+                                     'time': ('tou_time',),
+                                     'switch': ('tou_grid_charge', 'tou_generation', 'time_of_use'),
+                                     'select': ('work_mode', 'energy_pattern')}.items():
+                  assert set(keys) <= set(data['entity'][platform]), (language, platform)
+          source = (root / 'frontend/deyecloud-energy-flow-card.js').read_text()
+          tou = (root / 'frontend/tou-card-core.js').read_text()
+          for language in languages:
+              assert f'  {language}: {{' in source, language
+              if language in ('en', 'pt', 'es', 'fr', 'de'):
+                  assert f'  {language}: {{' in tou, language
+          for name, minimum in [('icon.png', 128), ('icon@2x.png', 256),
+                                 ('logo.png', 256), ('logo@2x.png', 512)]:
+              path = root / 'brand' / name
+              blob = path.read_bytes()
+              assert blob[:8] == b'\\x89PNG\\r\\n\\x1a\\n', path
+              width, height = struct.unpack('>II', blob[16:24])
+              assert width >= minimum and height >= minimum, (path, width, height)
+          PY
       - run: python -m compileall -q custom_components/deyecloud
       - run: python -m unittest discover -s tests -p 'test_*.py'
       - run: |
