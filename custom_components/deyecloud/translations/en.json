@@ -28,7 +28,8 @@
     },
     "error": {
       "auth_failed": "Authentication failed. Please check your username/email, password, App ID, App Secret, and Base URL.",
-      "no_stations_found": "Authentication succeeded, but no stations are accessible. Installer accounts must select a valid Company ID."
+      "no_stations_found": "Authentication succeeded, but no stations are accessible. Installer accounts must select a valid Company ID.",
+      "invalid_base_url": "Use an official HTTPS Deye Cloud developer API URL for your region."
     }
   },
   "options": {
@@ -60,7 +61,8 @@
     },
     "error": {
       "auth_failed": "Authentication failed. Please check your username/email, password, App ID, App Secret, and Base URL.",
-      "no_stations_found": "Authentication succeeded, but no stations are accessible. Installer accounts must select a valid Company ID."
+      "no_stations_found": "Authentication succeeded, but no stations are accessible. Installer accounts must select a valid Company ID.",
+      "invalid_base_url": "Use an official HTTPS Deye Cloud developer API URL for your region."
     }
   }
 }

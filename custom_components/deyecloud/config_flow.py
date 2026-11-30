@@ -97,7 +97,7 @@ def _data_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
         vol.Required(
             CONF_BASE_URL,
             default=defaults.get(CONF_BASE_URL, DEFAULT_BASE_URL),
-        ): _validate_deye_api_url,
+        ): str,
         vol.Required(
             CONF_START_MONTH,
             default=defaults.get(CONF_START_MONTH, DEFAULT_START_MONTH),
@@ -205,6 +205,16 @@ class DeyeCloudConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             user_input = _normalize_user_input(user_input)
+            try:
+                user_input[CONF_BASE_URL] = _validate_deye_api_url(
+                    user_input[CONF_BASE_URL]
+                )
+            except (vol.Invalid, KeyError):
+                return self.async_show_form(
+                    step_id="user",
+                    data_schema=_data_schema(user_input),
+                    errors={CONF_BASE_URL: "invalid_base_url"},
+                )
 
             unique_id = (
                 f"{user_input[CONF_USERNAME]}:"
@@ -252,6 +262,16 @@ class DeyeCloudOptionsFlowHandler(config_entries.OptionsFlow):
 
         if user_input is not None:
             user_input = _normalize_user_input(user_input)
+            try:
+                user_input[CONF_BASE_URL] = _validate_deye_api_url(
+                    user_input[CONF_BASE_URL]
+                )
+            except (vol.Invalid, KeyError):
+                return self.async_show_form(
+                    step_id="init",
+                    data_schema=_data_schema(user_input),
+                    errors={CONF_BASE_URL: "invalid_base_url"},
+                )
 
             try:
                 connection_changed = any(
