@@ -64,5 +64,118 @@
       "no_stations_found": "Authentifizierung erfolgreich, aber keine Anlagen erreichbar. Installateurkonten benötigen eine gültige Firmen-ID.",
       "invalid_base_url": "Verwenden Sie die offizielle HTTPS-Adresse der Deye-Cloud-API für Ihre Region."
     }
+  },
+  "services": {
+    "set_time_of_use": {
+      "name": "Zeitsteuerung festlegen",
+      "description": "Ersetzt die sechs Zeitfenster des Wechselrichters und aktiviert oder deaktiviert den Zeitplan. Benötigt Fernsteuerung.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter"
+        },
+        "device_sn": {
+          "name": "Wechselrichter-Seriennummer"
+        },
+        "enabled": {
+          "name": "Aktiviert"
+        },
+        "days": {
+          "name": "Tage"
+        },
+        "slots": {
+          "name": "Zeitfenster"
+        }
+      }
+    },
+    "set_battery_strategy": {
+      "name": "Batteriestrategie festlegen",
+      "description": "Wendet eine Strategie an, die alle sechs Zeitfenster ersetzt. Fernsteuerung erforderlich.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter"
+        },
+        "device_sn": {
+          "name": "Wechselrichter-Seriennummer"
+        },
+        "strategy": {
+          "name": "Strategie"
+        },
+        "confirm_schedule_overwrite": {
+          "name": "Überschreiben aller sechs Zeitfenster bestätigen"
+        },
+        "target_soc": {
+          "name": "Ziel-SOC"
+        },
+        "power": {
+          "name": "Leistung"
+        },
+        "work_mode": {
+          "name": "Betriebsmodus"
+        }
+      }
+    },
+    "read_settings": {
+      "name": "Einstellungen lesen",
+      "description": "Liest die Wechselrichtereinstellungen sowie verfügbare Register und Werte.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter"
+        },
+        "device_sn": {
+          "name": "Wechselrichter-Seriennummer"
+        }
+      }
+    },
+    "set_tou_schedule": {
+      "name": "Zeitfenster aktualisieren",
+      "description": "Aktualisiert nur die angegebenen Felder der sechs Zeitfenster und bewahrt alle übrigen.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter"
+        },
+        "device_sn": {
+          "name": "Wechselrichter-Seriennummer"
+        },
+        "slots": {
+          "name": "Sechs Zeitfenster"
+        }
+      }
+    },
+    "set_tou_days": {
+      "name": "Wochentage festlegen",
+      "description": "Aktiviert oder deaktiviert den Zeitplan an ausgewählten Wochentagen.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter"
+        },
+        "device_sn": {
+          "name": "Wechselrichter-Seriennummer"
+        },
+        "enabled": {
+          "name": "Aktiviert"
+        },
+        "days": {
+          "name": "Tage"
+        }
+      }
+    },
+    "set_grid_peak_shaving": {
+      "name": "Netzspitzenbegrenzung",
+      "description": "Aktiviert die Begrenzung der Netzspitzen und legt optional das Limit in Watt fest.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter"
+        },
+        "device_sn": {
+          "name": "Wechselrichter-Seriennummer"
+        },
+        "enabled": {
+          "name": "Aktiviert"
+        },
+        "power": {
+          "name": "Grenzwert (W)"
+        }
+      }
+    }
   }
 }
