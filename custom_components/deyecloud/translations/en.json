@@ -75,6 +75,21 @@
       },
       "tou_voltage": {
         "name": "TOU slot {slot} voltage"
+      },
+      "max_charge_current": {
+        "name": "Maximum charging current"
+      },
+      "max_discharge_current": {
+        "name": "Maximum discharging current"
+      },
+      "grid_charge_current": {
+        "name": "Grid charging current"
+      },
+      "max_sell_power": {
+        "name": "Maximum export power"
+      },
+      "max_solar_power": {
+        "name": "Maximum solar power"
       }
     },
     "time": {
@@ -88,6 +103,23 @@
       },
       "tou_generation": {
         "name": "TOU slot {slot} generator charging"
+      },
+      "grid_charge": {
+        "name": "Grid charging"
+      },
+      "solar_sell": {
+        "name": "Solar export"
+      },
+      "time_of_use": {
+        "name": "Time of use"
+      }
+    },
+    "select": {
+      "work_mode": {
+        "name": "Work mode"
+      },
+      "energy_pattern": {
+        "name": "Energy pattern"
       }
     }
   }
