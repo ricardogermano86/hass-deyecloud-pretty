@@ -64,5 +64,31 @@
       "no_stations_found": "Xác thực thành công nhưng không truy cập được trạm nào. Tài khoản installer cần chọn đúng Company ID.",
       "invalid_base_url": "Hãy sử dụng URL HTTPS chính thức của API nhà phát triển Deye Cloud cho khu vực của bạn."
     }
+  },
+  "entity": {
+    "number": {
+      "tou_soc": {
+        "name": "SOC khung giờ {slot}"
+      },
+      "tou_power": {
+        "name": "Công suất khung giờ {slot}"
+      },
+      "tou_voltage": {
+        "name": "Điện áp khung giờ {slot}"
+      }
+    },
+    "time": {
+      "tou_time": {
+        "name": "Giờ bắt đầu khung {slot}"
+      }
+    },
+    "switch": {
+      "tou_grid_charge": {
+        "name": "Sạc từ lưới khung {slot}"
+      },
+      "tou_generation": {
+        "name": "Sạc từ máy phát khung {slot}"
+      }
+    }
   }
 }
