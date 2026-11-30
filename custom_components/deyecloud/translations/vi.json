@@ -121,6 +121,14 @@
       "energy_pattern": {
         "name": "Ưu tiên năng lượng"
       }
+    },
+    "button": {
+      "solar_sell_enable": {
+        "name": "Bật bán điện mặt trời"
+      },
+      "solar_sell_disable": {
+        "name": "Tắt bán điện mặt trời"
+      }
     }
   }
 }
