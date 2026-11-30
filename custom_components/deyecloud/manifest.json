@@ -1,13 +1,13 @@
 {
   "domain": "deyecloud",
   "name": "DeyeCloud Pretty",
-  "version": "2.8.6",
-  "documentation": "https://github.com/heavenknows1978/hass-deyecloud",
+  "version": "2.8.7",
+  "documentation": "https://github.com/ricardogermano86/hass-deyecloud-pretty",
   "dependencies": [
     "frontend"
   ],
   "codeowners": [
-    "@heavenknows1978"
+    "@ricardogermano86"
   ],
   "config_flow": true,
   "requirements": [],
