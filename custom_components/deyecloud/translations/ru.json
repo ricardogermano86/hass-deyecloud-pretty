@@ -75,6 +75,21 @@
       },
       "tou_voltage": {
         "name": "Напряжение периода {slot}"
+      },
+      "max_charge_current": {
+        "name": "Максимальный ток заряда"
+      },
+      "max_discharge_current": {
+        "name": "Максимальный ток разряда"
+      },
+      "grid_charge_current": {
+        "name": "Ток заряда от сети"
+      },
+      "max_sell_power": {
+        "name": "Максимальная мощность продажи"
+      },
+      "max_solar_power": {
+        "name": "Максимальная солнечная мощность"
       }
     },
     "time": {
@@ -88,6 +103,23 @@
       },
       "tou_generation": {
         "name": "Заряд от генератора периода {slot}"
+      },
+      "grid_charge": {
+        "name": "Заряд от сети"
+      },
+      "solar_sell": {
+        "name": "Экспорт солнечной энергии"
+      },
+      "time_of_use": {
+        "name": "Время использования"
+      }
+    },
+    "select": {
+      "work_mode": {
+        "name": "Режим работы"
+      },
+      "energy_pattern": {
+        "name": "Приоритет энергии"
       }
     }
   }
