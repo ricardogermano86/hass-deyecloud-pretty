@@ -8,7 +8,12 @@ const TOU_STRINGS = {
   de: {"unavailableControls":"Zeitsteuerung nicht verfügbar. Aktivieren Sie die Fernsteuerung unter DeyeCloud Pretty und laden Sie die Integration neu.","waitingSchedule":"TOU-Schalter gefunden, aber die sechs Zeitfenster sind noch nicht verfügbar. Prüfen Sie die Protokolle oder lesen Sie die Einstellungen aus.","title":"Zeitsteuerung","grid":"Netz","gen":"Gen.","time":"Zeit","power":"Leistung","batt":"Batt.","gridCharge":"Netzladung","generatorCharge":"Generatorladung","slotStart":"Beginn von Zeitfenster {n}","slotEnd":"Ende von Zeitfenster {n}","slotPower":"Leistung von Zeitfenster {n}","slotSoc":"Batterie-SOC von Zeitfenster {n}","discard":"Verwerfen","save":"Speichern","order":"Die Zeitfenster müssen chronologisch sortiert sein.","example":"Geben Sie eine Uhrzeit wie {time} ein.","step":"Uhrzeiten müssen in {step}-Minuten-Schritten liegen.","required":"{name} benötigt einen Wert.","negative":"{name} darf nicht negativ sein.","maxSoc":"Batterie darf 100 % nicht überschreiten.","unavailable":"Nicht verfügbar","off":"Aus","oneChange":"1 Änderung","manyChanges":"{n} Änderungen","saving":"Speichern {current} von {total}","submitted":"Gesendet — warte auf Deye-Cloud-Bestätigung","failed":"Schreiben fehlgeschlagen","partial":"({done} von {total} gespeichert)","pending":"Gesendet — warte auf Rückmeldung von Deye Cloud","confirmed":"Von Deye Cloud bestätigt","notApplied":"Nicht übernommen: Deye Cloud meldet einen anderen Zeitplan","unverified":"Nicht verifiziert: Zeitplan konnte nicht gelesen werden","device":"Wechselrichter","editorTitle":"Titel","editorHint":"Leer lassen, um den ersten gefundenen Wechselrichter zu verwenden."},
 };
 const touT = (hass, key, values = {}) => {
-  const language = String(hass?.language || hass?.locale?.language || "en").toLowerCase().split(/[-_]/)[0];
+  const configured = Object.values(hass?.states || {}).find(
+    (state) => state?.attributes?.deyecloud_card_language &&
+      state.attributes.deyecloud_card_language !== "auto"
+  )?.attributes?.deyecloud_card_language;
+  const language = String(configured || hass?.language || hass?.locale?.language || "en")
+    .toLowerCase().split(/[-_]/)[0];
   const template = (TOU_STRINGS[language] || TOU_STRINGS.en)[key] || TOU_STRINGS.en[key] || key;
   return template.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
 };
@@ -256,7 +261,12 @@ export function defineTouCard(adapter) {
     set hass(hass) {
       const oldLanguage = this._language;
       this._hass = hass;
-      this._language = String(hass?.language || hass?.locale?.language || "en").split(/[-_]/)[0].toLowerCase();
+      const configured = Object.values(hass?.states || {}).find(
+        (state) => state?.attributes?.deyecloud_card_language &&
+          state.attributes.deyecloud_card_language !== "auto"
+      )?.attributes?.deyecloud_card_language;
+      this._language = String(configured || hass?.language || hass?.locale?.language || "en")
+        .split(/[-_]/)[0].toLowerCase();
       const [entry] = touSwitches(hass, this._config?.device);
       const ready = !!(entry?.entity_id && scheduleOf(hass, entry.entity_id));
       if ((entry?.entity_id ?? null) !== this._entityId || ready !== this._scheduleReady || oldLanguage !== this._language) {
