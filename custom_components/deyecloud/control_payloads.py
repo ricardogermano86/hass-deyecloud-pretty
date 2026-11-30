@@ -53,6 +53,37 @@ def normalize_time(value) -> str:
 
 
 
+def tou_slots_match(actual: list[dict], desired: list[dict]) -> bool:
+    """Compare complete TOU schedules, normalizing time and numeric API values.
+
+    Deye returns time as HHMM and may return power/SOC as strings while
+    user input and native Home Assistant entities use integers.
+    """
+    if not isinstance(actual, list) or not isinstance(desired, list):
+        return False
+    if len(actual) != TOU_SLOT_COUNT or len(desired) != TOU_SLOT_COUNT:
+        return False
+    for current, expected in zip(actual, desired):
+        if not isinstance(current, dict) or not isinstance(expected, dict):
+            return False
+        for key in ("time", "power", "soc", "voltage", "enableGridCharge", "enableGeneration"):
+            if key not in expected:
+                continue
+            left, right = current.get(key), expected[key]
+            if key == "time":
+                if str(left).replace(":", "") != str(right).replace(":", ""):
+                    return False
+            elif key in ("power", "soc", "voltage"):
+                try:
+                    if float(left) != float(right):
+                        return False
+                except (ValueError, TypeError):
+                    return False
+            elif left != right:
+                return False
+    return True
+
+
 def format_tou_update_items(slots: list[dict]) -> list[dict]:
     """Build /order/sys/tou/update items without changing unrelated fields.
 

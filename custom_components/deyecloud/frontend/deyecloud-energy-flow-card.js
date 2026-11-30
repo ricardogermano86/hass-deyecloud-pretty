@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.8.5";
+const CARD_VERSION = "2.8.6";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
@@ -857,6 +857,23 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
     if (values.batteryCharge <= 5 && values.batteryDischarge <= 5 && signedBattery !== null) {
       if (signedBattery < -5) values.batteryCharge = -signedBattery;
       else if (signedBattery > 5) values.batteryDischarge = signedBattery;
+    }
+
+    // The Deye station sometimes reports only wirePower (unsigned/ambiguous
+    // net grid flow), with purchasePower and gridPower missing or zero.
+    // Previously the card displayed the magnitude but labelled it "Balanced".
+    // Derive direction ONLY when the measured solar/load/battery power balance
+    // independently agrees with the net magnitude, avoiding fabricated flows.
+    const rawNetGrid = stateNumber(entities.gridNet?.stateObj);
+    if (values.gridImport <= 5 && values.gridExport <= 5 &&
+        rawNetGrid !== null && Math.abs(rawNetGrid) > 5) {
+      const requiredGrid =
+        values.load + values.batteryCharge - values.solar - values.batteryDischarge;
+      const tolerance = Math.max(100, Math.abs(rawNetGrid) * 0.15);
+      if (Math.abs(Math.abs(requiredGrid) - Math.abs(rawNetGrid)) <= tolerance) {
+        if (requiredGrid > 5) values.gridImport = Math.abs(rawNetGrid);
+        else if (requiredGrid < -5) values.gridExport = Math.abs(rawNetGrid);
+      }
     }
 
     const allCurrentEntities = [

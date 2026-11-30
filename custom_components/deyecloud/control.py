@@ -18,6 +18,7 @@ from .control_payloads import (
     decode_energy_pattern,
     decode_settings,
     format_tou_update_items,
+    tou_slots_match,
     ControlPayloadError,
     order_finished,
     order_succeeded,
@@ -57,6 +58,8 @@ class DeyeCloudController:
         self.settings_read_at: dict[str, str] = {}
         self._tou_locks: dict[str, asyncio.Lock] = {}
         self._pending_tou: dict[str, tuple[list[dict], float]] = {}
+        self.tou_verification: dict[str, str] = {}
+        self._tou_revision: dict[str, int] = {}
 
     async def _request(self, method: str, path: str, payload: dict | None = None) -> dict:
         coordinator = self._coordinator
@@ -205,12 +208,14 @@ class DeyeCloudController:
         if pending:
             wanted, written_at = pending
             reported = settings.get("time_of_use_slots")
-            if reported is not None and _tou_matches(reported, wanted):
+            if reported is not None and tou_slots_match(reported, wanted):
                 self._pending_tou.pop(sn, None)
-            elif time.monotonic() - written_at < 300:
+                self.tou_verification[sn] = "confirmed"
+            elif time.monotonic() - written_at < 300 and self.tou_verification.get(sn) == "pending":
                 settings["time_of_use_slots"] = wanted
             else:
                 self._pending_tou.pop(sn, None)
+                self.tou_verification[sn] = "not_applied" if reported is not None else "unverified"
         self.settings[sn] = settings
         self.settings_read_at[str(device_sn)] = datetime.now(timezone.utc).isoformat()
         async_dispatcher_send(self._coordinator.hass, settings_signal(str(device_sn)))
@@ -248,9 +253,50 @@ class DeyeCloudController:
                 {"deviceSn": sn, "timeUseSettingItems": api_slots},
             )
             self._pending_tou[sn] = (slots, time.monotonic())
+            self.tou_verification[sn] = "pending"
+            self._tou_revision[sn] = self._tou_revision.get(sn, 0) + 1
+            revision = self._tou_revision[sn]
             self.settings.setdefault(sn, {})["time_of_use_slots"] = slots
             self.settings_read_at[sn] = datetime.now(timezone.utc).isoformat()
             async_dispatcher_send(self._coordinator.hass, settings_signal(sn))
+            self._coordinator.hass.async_create_task(
+                self._verify_tou_readback(sn, revision),
+                f"{DOMAIN} verify TOU {sn}",
+            )
+
+    async def _verify_tou_readback(self, sn: str, revision: int) -> None:
+        """Verify six TOU slots after propagation; never resend an ambiguous order."""
+        latest = None
+        readable = False
+        for delay in (10, 15, 20, 30):
+            await asyncio.sleep(delay)
+            if revision != self._tou_revision.get(sn) or self.tou_verification.get(sn) == "confirmed":
+                return
+            try:
+                response = await self.async_read_tou(sn)
+                slots = response.get("timeUseSettingItems")
+                if isinstance(slots, list) and len(slots) == 6:
+                    latest = slots
+                    readable = True
+                    wanted = self._pending_tou.get(sn)
+                    if wanted and tou_slots_match(slots, wanted[0]):
+                        self._pending_tou.pop(sn, None)
+                        self.tou_verification[sn] = "confirmed"
+                        self.settings.setdefault(sn, {})["time_of_use_slots"] = slots
+                        self.settings_read_at[sn] = datetime.now(timezone.utc).isoformat()
+                        async_dispatcher_send(self._coordinator.hass, settings_signal(sn))
+                        return
+            except DeyeCloudControlError as exc:
+                _LOGGER.debug("TOU read-back delayed for %s: %s", sn, exc)
+        if revision != self._tou_revision.get(sn):
+            return
+        self._pending_tou.pop(sn, None)
+        self.tou_verification[sn] = "not_applied" if readable else "unverified"
+        if readable:
+            self.settings.setdefault(sn, {})["time_of_use_slots"] = latest
+        self.settings_read_at[sn] = datetime.now(timezone.utc).isoformat()
+        async_dispatcher_send(self._coordinator.hass, settings_signal(sn))
+        _LOGGER.warning("TOU write for inverter %s is %s after read-back; no retry sent", sn, self.tou_verification[sn])
 
     async def async_read_energy_pattern(self, device_sn: str) -> str | None:
         """Read the energy pattern with a Modbus read through customControl."""
@@ -284,17 +330,3 @@ class DeyeCloudController:
             if key in response
         }
 
-def _tou_matches(actual: list[dict], desired: list[dict]) -> bool:
-    """Compare TOU fields while tolerating HH:MM/HHMM normalization."""
-    if len(actual) != 6 or len(desired) != 6:
-        return False
-    for current, expected in zip(actual, desired):
-        for key in ("time", "power", "soc", "voltage", "enableGridCharge", "enableGeneration"):
-            if key not in expected:
-                continue
-            if key == "time":
-                if str(current.get(key)).replace(":", "") != str(expected[key]).replace(":", ""):
-                    return False
-            elif current.get(key) != expected[key]:
-                return False
-    return True
