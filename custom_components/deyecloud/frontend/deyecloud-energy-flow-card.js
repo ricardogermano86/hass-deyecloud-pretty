@@ -149,7 +149,10 @@ const STRINGS = {
     failed: "O inversor não confirmou",
     outOfRange: "O valor deve estar entre {min} e {max}",
     inverterLabel: "Inversor",
-    editorControls: "Mostrar controlos do inversor",
+    editorControls: "Mostrar controlos do inversor",    editorSecondaryLoad: "Sensor adicional de potência da casa",
+    editorSecondaryLoadHint: "Opcional: escolha um sensor Shelly ou outro sensor de potência (W/kW). Aparece por baixo do consumo da casa; não substitui a leitura Deye nem altera o fluxo de energia.",
+    secondaryLoad: "Sensor externo",
+
   },
   fr: {
     locale: "fr-FR",
@@ -238,7 +241,10 @@ const STRINGS = {
     failed: "L’onduleur n’a pas confirmé",
     outOfRange: "La valeur doit être comprise entre {min} et {max}",
     inverterLabel: "Onduleur",
-    editorControls: "Afficher les commandes de l’onduleur",
+    editorControls: "Afficher les commandes de l’onduleur",    editorSecondaryLoad: "Capteur de puissance supplémentaire",
+    editorSecondaryLoadHint: "Facultatif : choisissez un capteur Shelly ou un autre capteur de puissance (W/kW). Affiché sous la consommation du logement sans remplacer la valeur Deye ni modifier les calculs.",
+    secondaryLoad: "Capteur externe",
+
   },
   de: {
     locale: "de-DE",
@@ -327,7 +333,10 @@ const STRINGS = {
     failed: "Wechselrichter hat nicht bestätigt",
     outOfRange: "Wert muss zwischen {min} und {max} liegen",
     inverterLabel: "Wechselrichter",
-    editorControls: "Wechselrichtersteuerung anzeigen",
+    editorControls: "Wechselrichtersteuerung anzeigen",    editorSecondaryLoad: "Zusätzlicher Hausleistungssensor",
+    editorSecondaryLoadHint: "Optional: Shelly oder anderen Leistungssensor (W/kW) wählen. Erscheint unter dem Hausverbrauch; Deye-Wert und Energieflussberechnung bleiben unverändert.",
+    secondaryLoad: "Externer Sensor",
+
   },
   vi: {
     locale: "vi-VN",
@@ -418,7 +427,10 @@ const STRINGS = {
     failed: "Inverter chưa xác nhận",
     outOfRange: "Giá trị phải từ {min} đến {max}",
     inverterLabel: "Inverter",
-    editorControls: "Hiển thị điều khiển inverter",
+    editorControls: "Hiển thị điều khiển inverter",    editorSecondaryLoad: "Cảm biến công suất nhà bổ sung",
+    editorSecondaryLoadHint: "Tuỳ chọn: chọn cảm biến Shelly hoặc cảm biến công suất (W/kW) khác. Hiển thị dưới tải nhà, không thay thế dữ liệu Deye hoặc thay đổi tính toán luồng điện.",
+    secondaryLoad: "Cảm biến ngoài",
+
   },
   ru: {
     locale: "ru-RU",
@@ -509,7 +521,10 @@ const STRINGS = {
     failed: "Инвертор не подтвердил",
     outOfRange: "Значение должно быть от {min} до {max}",
     inverterLabel: "Инвертор",
-    editorControls: "Показывать управление инвертором",
+    editorControls: "Показывать управление инвертором",    editorSecondaryLoad: "Дополнительный датчик мощности дома",
+    editorSecondaryLoadHint: "Необязательно: выберите Shelly или другой датчик мощности (Вт/кВт). Отображается под нагрузкой дома и не изменяет данные Deye или расчёт потоков.",
+    secondaryLoad: "Внешний датчик",
+
   },
   es: {
     locale: "es-ES",
@@ -600,7 +615,10 @@ const STRINGS = {
     failed: "El inversor no lo confirmó",
     outOfRange: "El valor debe estar entre {min} y {max}",
     inverterLabel: "Inversor",
-    editorControls: "Mostrar controles del inversor",
+    editorControls: "Mostrar controles del inversor",    editorSecondaryLoad: "Sensor de potencia adicional",
+    editorSecondaryLoadHint: "Opcional: selecciona un sensor Shelly u otro sensor de potencia (W/kW). Aparece debajo del consumo de la vivienda sin sustituir el valor Deye ni modificar el flujo.",
+    secondaryLoad: "Sensor externo",
+
   },
   en: {
     locale: "en-US",
@@ -691,7 +709,10 @@ const STRINGS = {
     failed: "The inverter did not confirm",
     outOfRange: "Value must be between {min} and {max}",
     inverterLabel: "Inverter",
-    editorControls: "Show inverter controls",
+    editorControls: "Show inverter controls",    editorSecondaryLoad: "Additional home power sensor",
+    editorSecondaryLoadHint: "Optional: select a Shelly or other power sensor (W/kW). Displayed below Home load for comparison; does not replace the Deye value or change power-flow calculations.",
+    secondaryLoad: "External sensor",
+
   },
 };
 
@@ -728,6 +749,16 @@ function stateNumber(stateObj) {
   }
   const value = Number.parseFloat(stateObj.state);
   return Number.isFinite(value) ? value : null;
+}
+
+function secondaryPowerWatts(stateObj) {
+  // Comparison-only: never feed this value into Deye's power-flow maths.
+  const value = stateNumber(stateObj);
+  if (value === null) return null;
+  const unit = String(stateObj?.attributes?.unit_of_measurement || "").trim();
+  if (unit === "W") return value;
+  if (unit === "kW") return value * 1000;
+  return null; // Reject energy (kWh), current (A), and unknown units.
 }
 
 function stateUnit(stateObj, fallback = "") {
@@ -1099,6 +1130,13 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
       batteryDischargeToday: entity("battery_discharge_today"),
     };
 
+    const secondaryLoadEntityId = typeof this._config.secondary_load_entity === "string"
+      ? this._config.secondary_load_entity.trim() : "";
+    const secondaryLoadState = secondaryLoadEntityId
+      ? this._hass?.states?.[secondaryLoadEntityId] : null;
+    const secondaryLoadPower = secondaryPowerWatts(secondaryLoadState);
+    const secondaryLoadName = secondaryLoadState?.attributes?.friendly_name || t.secondaryLoad;
+
     const values = {
       solar: Math.max(0, stateNumber(entities.solar?.stateObj) ?? 0),
       load: Math.max(0, stateNumber(entities.load?.stateObj) ?? 0),
@@ -1204,6 +1242,12 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
       stationId,
       config: this._config,
       values,
+      secondaryLoad: secondaryLoadEntityId ? [
+        secondaryLoadEntityId,
+        secondaryLoadState?.state,
+        secondaryLoadState?.attributes?.unit_of_measurement,
+        secondaryLoadState?.attributes?.friendly_name,
+      ] : null,
       statusText,
       batteryDirectionUnknown,
       language,
@@ -1365,6 +1409,10 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
                 icon: iconHome(),
                 entityId: entities.load?.entityId,
               })}
+              ${secondaryLoadEntityId ? `<button type="button" class="home-comparison" data-entity="${escapeHtml(secondaryLoadEntityId)}" aria-label="${escapeHtml(secondaryLoadName)}">
+                <span class="home-comparison-name">${escapeHtml(secondaryLoadName)}</span>
+                <strong>${escapeHtml(formatPower(secondaryLoadPower, locale))}</strong>
+              </button>` : ""}
             </div>
           </div>
         </section>
@@ -2105,6 +2153,23 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .inverter-slot { grid-column: 2; grid-row: 2; }
         .grid-slot { grid-column: 3; grid-row: 2; justify-content: flex-end; }
         .home-slot { grid-column: 2; grid-row: 3; }
+        .home-slot { flex-direction: column; gap: 7px; }
+        .home-comparison {
+          position: relative; z-index: 4; width: min(100%, 240px);
+          display: flex; align-items: center; justify-content: space-between; gap: 8px;
+          border: 1px solid var(--deye-border); border-radius: 9px;
+          background: color-mix(in srgb, var(--deye-card) 94%, var(--deye-load) 6%);
+          color: var(--deye-text); padding: 7px 10px;
+          font: inherit; text-align: left; cursor: pointer;
+        }
+        .home-comparison:hover { border-color: var(--deye-load); }
+        .home-comparison:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+        .home-comparison-name {
+          color: var(--deye-muted); font-size: 11px; min-width: 0;
+          overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+        }
+        .home-comparison strong { font-size: 13px; white-space: nowrap; }
+
 
         .flow-node {
           position: relative;
@@ -3068,6 +3133,11 @@ class DeyeCloudEnergyFlowCardEditor extends HTMLElement {
           <span>${escapeHtml(t.editorTitle)}</span>
           <input id="title" type="text" value="${escapeHtml(this._config.title || "")}" placeholder="${escapeHtml(t.defaultTitle)}" />
         </label>
+        <label>
+          <span>${escapeHtml(t.editorSecondaryLoad)}</span>
+          <ha-entity-picker id="secondary-load-entity"></ha-entity-picker>
+        </label>
+        <p class="hint">${escapeHtml(t.editorSecondaryLoadHint)}</p>
         ${this._switch("show_title", "Show title", this._config.show_title !== false)}
         ${this._switch("show_station_id", "Show station ID", this._config.show_station_id !== false)}
         ${this._switch("show_live_status", "Show live status", this._config.show_live_status !== false)}
@@ -3088,6 +3158,15 @@ class DeyeCloudEnergyFlowCardEditor extends HTMLElement {
     this.shadowRoot.getElementById("title")?.addEventListener("change", (event) =>
       this._setValue("title", event.target.value.trim() || undefined)
     );
+    const secondaryPicker = this.shadowRoot.getElementById("secondary-load-entity");
+    if (secondaryPicker) {
+      secondaryPicker.hass = this._hass;
+      secondaryPicker.value = this._config.secondary_load_entity || "";
+      secondaryPicker.includeDomains = ["sensor"];
+      secondaryPicker.addEventListener("value-changed", (event) =>
+        this._setValue("secondary_load_entity", event.detail?.value || undefined)
+      );
+    }
     ["layout","battery_capacity_kwh","minimum_soc","grid_limit_kw","stale_minutes","daily_tiles","font_scale","solar_color","battery_color","grid_color","load_color"].forEach(key => this.shadowRoot.getElementById(key)?.addEventListener("change", e => this._setValue(key, e.target.value.trim() || undefined)));
     ["show_battery_autonomy", "show_title", "show_station_id", "show_live_status", "show_last_updated", "compact_mode", "show_daily", "show_efficiency", "animation", "show_controls"].forEach((key) => {
       this.shadowRoot.getElementById(key)?.addEventListener("change", (event) =>
