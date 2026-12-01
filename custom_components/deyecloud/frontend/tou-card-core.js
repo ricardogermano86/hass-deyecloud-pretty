@@ -45,6 +45,7 @@ const STYLE = `
     background: color-mix(in srgb, var(--tou-accent) 8%, var(--card-background-color, transparent));
   }
   .modern .slot-head {
+    order: 0;
     display: flex; grid-column: 1 / -1; align-items: center;
     justify-content: space-between; gap: 8px; padding-bottom: 4px;
     font-weight: 650; color: var(--primary-text-color);
@@ -53,6 +54,7 @@ const STYLE = `
     font-size: 11px; font-weight: 650; color: var(--tou-accent);
   }
   .modern .field-wrap {
+    order: 1;
     display: flex; flex-direction: column; min-width: 0; gap: 4px;
   }
   .modern .field-caption {
@@ -63,6 +65,7 @@ const STYLE = `
     height: 42px; border-radius: 8px; font-size: 15px; padding: 0 8px;
   }
   .modern .toggle-wrap {
+    order: 2;
     display: flex; align-items: center; gap: 10px; min-width: 0;
     padding: 8px; border: 1px solid var(--tou-border); border-radius: 9px;
     cursor: pointer; font-size: 12px; color: var(--secondary-text-color);
