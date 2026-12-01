@@ -149,7 +149,8 @@ const STRINGS = {
     failed: "O inversor não confirmou",
     outOfRange: "O valor deve estar entre {min} e {max}",
     inverterLabel: "Inversor",
-    editorControls: "Mostrar controlos do inversor",    editorSecondaryLoad: "Sensor adicional de potência da casa",
+    editorControls: "Mostrar controlos do inversor",
+    editorSecondaryLoad: "Sensor adicional de potência da casa",
     editorSecondaryLoadHint: "Opcional: escolha um sensor Shelly ou outro sensor de potência (W/kW). Aparece por baixo do consumo da casa; não substitui a leitura Deye nem altera o fluxo de energia.",
     secondaryLoad: "Sensor externo",
 
@@ -241,7 +242,8 @@ const STRINGS = {
     failed: "L’onduleur n’a pas confirmé",
     outOfRange: "La valeur doit être comprise entre {min} et {max}",
     inverterLabel: "Onduleur",
-    editorControls: "Afficher les commandes de l’onduleur",    editorSecondaryLoad: "Capteur de puissance supplémentaire",
+    editorControls: "Afficher les commandes de l’onduleur",
+    editorSecondaryLoad: "Capteur de puissance supplémentaire",
     editorSecondaryLoadHint: "Facultatif : choisissez un capteur Shelly ou un autre capteur de puissance (W/kW). Affiché sous la consommation du logement sans remplacer la valeur Deye ni modifier les calculs.",
     secondaryLoad: "Capteur externe",
 
@@ -333,7 +335,8 @@ const STRINGS = {
     failed: "Wechselrichter hat nicht bestätigt",
     outOfRange: "Wert muss zwischen {min} und {max} liegen",
     inverterLabel: "Wechselrichter",
-    editorControls: "Wechselrichtersteuerung anzeigen",    editorSecondaryLoad: "Zusätzlicher Hausleistungssensor",
+    editorControls: "Wechselrichtersteuerung anzeigen",
+    editorSecondaryLoad: "Zusätzlicher Hausleistungssensor",
     editorSecondaryLoadHint: "Optional: Shelly oder anderen Leistungssensor (W/kW) wählen. Erscheint unter dem Hausverbrauch; Deye-Wert und Energieflussberechnung bleiben unverändert.",
     secondaryLoad: "Externer Sensor",
 
@@ -427,7 +430,8 @@ const STRINGS = {
     failed: "Inverter chưa xác nhận",
     outOfRange: "Giá trị phải từ {min} đến {max}",
     inverterLabel: "Inverter",
-    editorControls: "Hiển thị điều khiển inverter",    editorSecondaryLoad: "Cảm biến công suất nhà bổ sung",
+    editorControls: "Hiển thị điều khiển inverter",
+    editorSecondaryLoad: "Cảm biến công suất nhà bổ sung",
     editorSecondaryLoadHint: "Tuỳ chọn: chọn cảm biến Shelly hoặc cảm biến công suất (W/kW) khác. Hiển thị dưới tải nhà, không thay thế dữ liệu Deye hoặc thay đổi tính toán luồng điện.",
     secondaryLoad: "Cảm biến ngoài",
 
@@ -521,7 +525,8 @@ const STRINGS = {
     failed: "Инвертор не подтвердил",
     outOfRange: "Значение должно быть от {min} до {max}",
     inverterLabel: "Инвертор",
-    editorControls: "Показывать управление инвертором",    editorSecondaryLoad: "Дополнительный датчик мощности дома",
+    editorControls: "Показывать управление инвертором",
+    editorSecondaryLoad: "Дополнительный датчик мощности дома",
     editorSecondaryLoadHint: "Необязательно: выберите Shelly или другой датчик мощности (Вт/кВт). Отображается под нагрузкой дома и не изменяет данные Deye или расчёт потоков.",
     secondaryLoad: "Внешний датчик",
 
@@ -615,7 +620,8 @@ const STRINGS = {
     failed: "El inversor no lo confirmó",
     outOfRange: "El valor debe estar entre {min} y {max}",
     inverterLabel: "Inversor",
-    editorControls: "Mostrar controles del inversor",    editorSecondaryLoad: "Sensor de potencia adicional",
+    editorControls: "Mostrar controles del inversor",
+    editorSecondaryLoad: "Sensor de potencia adicional",
     editorSecondaryLoadHint: "Opcional: selecciona un sensor Shelly u otro sensor de potencia (W/kW). Aparece debajo del consumo de la vivienda sin sustituir el valor Deye ni modificar el flujo.",
     secondaryLoad: "Sensor externo",
 
@@ -709,7 +715,8 @@ const STRINGS = {
     failed: "The inverter did not confirm",
     outOfRange: "Value must be between {min} and {max}",
     inverterLabel: "Inverter",
-    editorControls: "Show inverter controls",    editorSecondaryLoad: "Additional home power sensor",
+    editorControls: "Show inverter controls",
+    editorSecondaryLoad: "Additional home power sensor",
     editorSecondaryLoadHint: "Optional: select a Shelly or other power sensor (W/kW). Displayed below Home load for comparison; does not replace the Deye value or change power-flow calculations.",
     secondaryLoad: "External sensor",
 
