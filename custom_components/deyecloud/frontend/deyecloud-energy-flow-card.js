@@ -1429,14 +1429,10 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
               })}
             </div>
             ${secondaryLoadEntityId ? `<div class="node-slot comparison-slot">
-              ${node({
-                className: "comparison-node active",
-                title: secondaryLoadName,
-                status: "",
-                value: formatPower(secondaryLoadPower, locale),
-                icon: iconHome(),
-                entityId: secondaryLoadEntityId,
-              })}
+              <button type="button" class="power-extension" data-entity="${escapeHtml(secondaryLoadEntityId)}" title="${escapeHtml(secondaryLoadName)}">
+                <span class="power-extension-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7z" stroke-linejoin="round"/></svg><span>${escapeHtml(secondaryLoadName)}</span></span>
+                <strong>${escapeHtml(formatPower(secondaryLoadPower, locale))}</strong>
+              </button>
             </div>` : ""}
           </div>
         </section>
@@ -2176,32 +2172,24 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .inverter-slot { grid-column: 2; grid-row: 2; }
         .grid-slot { grid-column: 3; grid-row: 2; justify-content: flex-end; }
         .home-slot { grid-column: 2; grid-row: 3; }
-        .comparison-slot { grid-column: 3; grid-row: 3; justify-content: flex-end; }
-        .comparison-slot { justify-content: flex-start; }
-        .flow-node.comparison-node {
-          color: var(--deye-load);
-          width: min(100%, 170px);
-          min-height: 0;
-          padding: 8px 10px;
-          gap: 5px;
-          border-radius: 12px;
-          border-color: color-mix(in srgb, var(--deye-load) 24%, var(--deye-border));
-          background: color-mix(in srgb, var(--deye-card) 97%, var(--deye-load) 3%);
-          box-shadow: none;
+        .comparison-slot { grid-column: 3; grid-row: 3; justify-content: flex-start; }
+        .power-extension {
+          position: relative; z-index: 4; width: min(100%, 150px); min-width: 0;
+          display: flex; flex-direction: column; align-items: center; gap: 3px;
+          padding: 6px 5px; border-radius: 9px;
+          border: 1px solid color-mix(in srgb, var(--deye-load) 40%, var(--deye-border));
+          background: color-mix(in srgb, var(--deye-card) 94%, var(--deye-load) 6%);
+          color: var(--deye-load); font: inherit; cursor: pointer;
         }
-        .flow-node.comparison-node .node-icon { width: 18px; height: 18px; flex: 0 0 18px; opacity: .75; }
-        .flow-node.comparison-node .node-title { font-size: 10px; }
-        .flow-node.comparison-node .node-copy strong { font-size: calc(13px * var(--deye-font-scale)); }
-        @container (max-width: 560px) {
-          .flow-node.comparison-node { width: 88%; padding: 7px 4px; gap: 3px; }
-        }
-        .minimal-mode .flow-node.comparison-node { flex: 0 1 auto; }
-        .comparison-node .node-copy { min-width: 0; }
-        .comparison-node .node-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .comparison-node .node-status { display: none; }
-        .minimal-mode .comparison-slot { flex: 1 1 85px; }
-        .minimal-mode .comparison-node { min-width: 0; }
-
+        .power-extension::before { content: ""; position: absolute; top: 50%; right: 100%; width: 8px; border-top: 1px solid currentColor; opacity: .5; }
+        .power-extension-label { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 10px; line-height: 1.2; max-width: 100%; min-width: 0; }
+        .power-extension-label svg { width: 13px; height: 13px; flex: 0 0 13px; }
+        .power-extension-label span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .power-extension strong { font-size: calc(13px * var(--deye-font-scale)); color: var(--deye-text); white-space: nowrap; }
+        .power-extension:hover { border-color: var(--deye-load); }
+        .power-extension:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+        .minimal-mode .comparison-slot { flex: 0 1 100px; }
+        .minimal-mode .power-extension::before { display: none; }
 
         .flow-node {
           position: relative;
