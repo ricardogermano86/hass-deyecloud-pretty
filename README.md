@@ -364,3 +364,28 @@ layout: modern # or classic (default)
 The layout is presentation-only: the card continues to submit only changed
 fields, and the same TOU read-back verification and inverter protections apply.
 Changing layout **does not** write any settings to your inverter.
+
+## v2.8.9 — Optional Home Load comparison sensor
+
+The **DeyeCloud Energy Flow** card can show one additional Home Assistant
+power sensor immediately below the existing **Home Load** value. In the card
+editor, choose **Additional home power sensor**, for example a Shelly EM
+`sensor` with a power unit of W or kW. Its live HA state is displayed with
+the entity friendly name and can be tapped to open entity details.
+
+Example YAML:
+
+```yaml
+type: custom:deyecloud-energy-flow-card
+secondary_load_entity: sensor.shelly_em_channel_1_current_power
+```
+
+This setting is **optional**, defaults to no second value, and does **not**
+change the Deye main Home Load value, the flow lines, power-balance
+calculations, daily totals or inverter controls. The additional entity is
+updated whenever Home Assistant receives a new sensor state, independent of
+Deye Cloud's polling interval. Sensors without a valid W/kW state show a dash.
+
+**Important:** A Shelly EM installed on the mains/grid input can measure **net
+grid flow**, not necessarily total home demand. Use its value for comparison,
+not as an automatic replacement for the inverter's Home Load measurement.
