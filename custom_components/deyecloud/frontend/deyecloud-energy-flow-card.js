@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.8.9";
+const CARD_VERSION = "2.8.10";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
@@ -151,7 +151,7 @@ const STRINGS = {
     inverterLabel: "Inversor",
     editorControls: "Mostrar controlos do inversor",
     editorSecondaryLoad: "Sensor adicional de potência da casa",
-    editorSecondaryLoadHint: "Opcional: escolha um sensor Shelly ou outro sensor de potência (W/kW). Aparece por baixo do consumo da casa; não substitui a leitura Deye nem altera o fluxo de energia.",
+    editorSecondaryLoadHint: "Opcional: escolha um sensor Shelly ou outro sensor de potência (W/kW). Aparece ao lado do consumo da casa; não substitui a leitura Deye nem altera o fluxo de energia.",
     secondaryLoad: "Sensor externo",
 
   },
@@ -244,7 +244,7 @@ const STRINGS = {
     inverterLabel: "Onduleur",
     editorControls: "Afficher les commandes de l’onduleur",
     editorSecondaryLoad: "Capteur de puissance supplémentaire",
-    editorSecondaryLoadHint: "Facultatif : choisissez un capteur Shelly ou un autre capteur de puissance (W/kW). Affiché sous la consommation du logement sans remplacer la valeur Deye ni modifier les calculs.",
+    editorSecondaryLoadHint: "Facultatif : choisissez un capteur Shelly ou un autre capteur de puissance (W/kW). Affiché à côté de la consommation du logement sans remplacer la valeur Deye ni modifier les calculs.",
     secondaryLoad: "Capteur externe",
 
   },
@@ -337,7 +337,7 @@ const STRINGS = {
     inverterLabel: "Wechselrichter",
     editorControls: "Wechselrichtersteuerung anzeigen",
     editorSecondaryLoad: "Zusätzlicher Hausleistungssensor",
-    editorSecondaryLoadHint: "Optional: Shelly oder anderen Leistungssensor (W/kW) wählen. Erscheint unter dem Hausverbrauch; Deye-Wert und Energieflussberechnung bleiben unverändert.",
+    editorSecondaryLoadHint: "Optional: Shelly oder anderen Leistungssensor (W/kW) wählen. Erscheint neben dem Hausverbrauch; Deye-Wert und Energieflussberechnung bleiben unverändert.",
     secondaryLoad: "Externer Sensor",
 
   },
@@ -432,7 +432,7 @@ const STRINGS = {
     inverterLabel: "Inverter",
     editorControls: "Hiển thị điều khiển inverter",
     editorSecondaryLoad: "Cảm biến công suất nhà bổ sung",
-    editorSecondaryLoadHint: "Tuỳ chọn: chọn cảm biến Shelly hoặc cảm biến công suất (W/kW) khác. Hiển thị dưới tải nhà, không thay thế dữ liệu Deye hoặc thay đổi tính toán luồng điện.",
+    editorSecondaryLoadHint: "Tuỳ chọn: chọn cảm biến Shelly hoặc cảm biến công suất (W/kW) khác. Hiển thị bên cạnh tải nhà, không thay thế dữ liệu Deye hoặc thay đổi tính toán luồng điện.",
     secondaryLoad: "Cảm biến ngoài",
 
   },
@@ -527,7 +527,7 @@ const STRINGS = {
     inverterLabel: "Инвертор",
     editorControls: "Показывать управление инвертором",
     editorSecondaryLoad: "Дополнительный датчик мощности дома",
-    editorSecondaryLoadHint: "Необязательно: выберите Shelly или другой датчик мощности (Вт/кВт). Отображается под нагрузкой дома и не изменяет данные Deye или расчёт потоков.",
+    editorSecondaryLoadHint: "Необязательно: выберите Shelly или другой датчик мощности (Вт/кВт). Отображается рядом с нагрузкой дома и не изменяет данные Deye или расчёт потоков.",
     secondaryLoad: "Внешний датчик",
 
   },
@@ -622,7 +622,7 @@ const STRINGS = {
     inverterLabel: "Inversor",
     editorControls: "Mostrar controles del inversor",
     editorSecondaryLoad: "Sensor de potencia adicional",
-    editorSecondaryLoadHint: "Opcional: selecciona un sensor Shelly u otro sensor de potencia (W/kW). Aparece debajo del consumo de la vivienda sin sustituir el valor Deye ni modificar el flujo.",
+    editorSecondaryLoadHint: "Opcional: selecciona un sensor Shelly u otro sensor de potencia (W/kW). Aparece junto al consumo de la vivienda sin sustituir el valor Deye ni modificar el flujo.",
     secondaryLoad: "Sensor externo",
 
   },
@@ -717,7 +717,7 @@ const STRINGS = {
     inverterLabel: "Inverter",
     editorControls: "Show inverter controls",
     editorSecondaryLoad: "Additional home power sensor",
-    editorSecondaryLoadHint: "Optional: select a Shelly or other power sensor (W/kW). Displayed below Home load for comparison; does not replace the Deye value or change power-flow calculations.",
+    editorSecondaryLoadHint: "Optional: select a Shelly or other power sensor (W/kW). Displayed beside Home load for comparison; does not replace the Deye value or change power-flow calculations.",
     secondaryLoad: "External sensor",
 
   },
@@ -1416,11 +1416,17 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
                 icon: iconHome(),
                 entityId: entities.load?.entityId,
               })}
-              ${secondaryLoadEntityId ? `<button type="button" class="home-comparison" data-entity="${escapeHtml(secondaryLoadEntityId)}" aria-label="${escapeHtml(secondaryLoadName)}">
-                <span class="home-comparison-name">${escapeHtml(secondaryLoadName)}</span>
-                <strong>${escapeHtml(formatPower(secondaryLoadPower, locale))}</strong>
-              </button>` : ""}
             </div>
+            ${secondaryLoadEntityId ? `<div class="node-slot comparison-slot">
+              ${node({
+                className: "comparison-node active",
+                title: secondaryLoadName,
+                status: "",
+                value: formatPower(secondaryLoadPower, locale),
+                icon: iconHome(),
+                entityId: secondaryLoadEntityId,
+              })}
+            </div>` : ""}
           </div>
         </section>
 
@@ -2160,22 +2166,13 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .inverter-slot { grid-column: 2; grid-row: 2; }
         .grid-slot { grid-column: 3; grid-row: 2; justify-content: flex-end; }
         .home-slot { grid-column: 2; grid-row: 3; }
-        .home-slot { flex-direction: column; gap: 7px; }
-        .home-comparison {
-          position: relative; z-index: 4; width: min(100%, 240px);
-          display: flex; align-items: center; justify-content: space-between; gap: 8px;
-          border: 1px solid var(--deye-border); border-radius: 9px;
-          background: color-mix(in srgb, var(--deye-card) 94%, var(--deye-load) 6%);
-          color: var(--deye-text); padding: 7px 10px;
-          font: inherit; text-align: left; cursor: pointer;
-        }
-        .home-comparison:hover { border-color: var(--deye-load); }
-        .home-comparison:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-        .home-comparison-name {
-          color: var(--deye-muted); font-size: 11px; min-width: 0;
-          overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-        }
-        .home-comparison strong { font-size: 13px; white-space: nowrap; }
+        .comparison-slot { grid-column: 3; grid-row: 3; justify-content: flex-end; }
+        .comparison-node { color: #a78bfa; }
+        .comparison-node .node-copy { min-width: 0; }
+        .comparison-node .node-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .comparison-node .node-status { display: none; }
+        .minimal-mode .comparison-slot { flex: 1 1 85px; }
+        .minimal-mode .comparison-node { min-width: 0; }
 
 
         .flow-node {

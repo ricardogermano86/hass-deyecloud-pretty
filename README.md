@@ -368,7 +368,7 @@ Changing layout **does not** write any settings to your inverter.
 ## v2.8.9 — Optional Home Load comparison sensor
 
 The **DeyeCloud Energy Flow** card can show one additional Home Assistant
-power sensor immediately below the existing **Home Load** value. In the card
+power sensor beside the existing **Home Load** value. In the card
 editor, choose **Additional home power sensor**, for example a Shelly EM
 `sensor` with a power unit of W or kW. Its live HA state is displayed with
 the entity friendly name and can be tapped to open entity details.
