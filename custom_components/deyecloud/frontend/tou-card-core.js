@@ -1,13 +1,13 @@
 // Adapted from maxbanton/hass-deye-cloud (MIT License), with attribution retained.
 const SLOTS = 6;
 const TOU_STRINGS = {
-  en: {"unavailableControls":"Time Of Use controls are unavailable. Enable Remote Control under DeyeCloud Pretty Configure, then reload the integration.","waitingSchedule":"TOU switch detected, but its six-slot schedule is not available yet. Check the integration logs or run Read Settings.","title":"Time Of Use","grid":"Grid","gen":"Gen","time":"Time","power":"Power","batt":"Batt","gridCharge":"Grid charge","generatorCharge":"Generator charge","slotStart":"Slot {n} start","slotEnd":"Slot {n} end","slotPower":"Slot {n} power","slotSoc":"Slot {n} battery SOC","discard":"Discard","save":"Save","order":"Slot times must go in order.","example":"Enter times like {time}.","step":"Times must use {step}-minute steps.","required":"{name} requires a value.","negative":"{name} cannot be negative.","maxSoc":"Battery cannot exceed 100%.","unavailable":"Unavailable","off":"Off","oneChange":"1 change","manyChanges":"{n} changes","saving":"Saving {current} of {total}","submitted":"Submitted — awaiting Deye Cloud read-back","failed":"Write failed","partial":"({done} of {total} saved)","pending":"Submitted — awaiting Deye Cloud read-back","confirmed":"Confirmed by Deye Cloud","notApplied":"Not applied: Deye Cloud reports a different schedule","unverified":"Unverified: could not read back the schedule","device":"Inverter","editorTitle":"Title","editorHint":"Leave empty to use the first inverter found."},
-  pt: {"unavailableControls":"Os controlos de horário estão indisponíveis. Ative o controlo remoto na configuração do DeyeCloud Pretty e recarregue a integração.","waitingSchedule":"Foi encontrado o interruptor de horário, mas os seis períodos ainda não estão disponíveis. Consulte os registos ou execute Ler definições.","title":"Horário de utilização","grid":"Rede","gen":"Ger.","time":"Hora","power":"Potência","batt":"Bat.","gridCharge":"Carga da rede","generatorCharge":"Carga do gerador","slotStart":"Início do período {n}","slotEnd":"Fim do período {n}","slotPower":"Potência do período {n}","slotSoc":"SOC da bateria no período {n}","discard":"Descartar","save":"Guardar","order":"Os horários dos períodos têm de estar ordenados.","example":"Introduza uma hora como {time}.","step":"As horas têm de ser múltiplos de {step} minutos.","required":"{name}: indique um valor.","negative":"{name}: o valor não pode ser negativo.","maxSoc":"A bateria não pode exceder 100%.","unavailable":"Indisponível","off":"Desligado","oneChange":"1 alteração","manyChanges":"{n} alterações","saving":"A guardar {current} de {total}","submitted":"Enviado — a aguardar confirmação do Deye Cloud","failed":"Falha na gravação","partial":"({done} de {total} guardados)","pending":"Enviado — a aguardar leitura no Deye Cloud","confirmed":"Confirmado pelo Deye Cloud","notApplied":"Não aplicado: o Deye Cloud apresenta um horário diferente","unverified":"Não verificado: não foi possível ler o horário","device":"Inversor","editorTitle":"Título","editorHint":"Deixe em branco para utilizar o primeiro inversor encontrado."},
-  es: {"unavailableControls":"Los controles horarios no están disponibles. Activa el control remoto en DeyeCloud Pretty y recarga la integración.","waitingSchedule":"Se detectó el interruptor TOU, pero los seis periodos aún no están disponibles. Consulta los registros o usa Leer ajustes.","title":"Horario de uso","grid":"Red","gen":"Gen","time":"Hora","power":"Potencia","batt":"Bat.","gridCharge":"Carga de red","generatorCharge":"Carga del generador","slotStart":"Inicio del periodo {n}","slotEnd":"Fin del periodo {n}","slotPower":"Potencia del periodo {n}","slotSoc":"SOC de batería del periodo {n}","discard":"Descartar","save":"Guardar","order":"Los horarios de los periodos deben estar ordenados.","example":"Introduce una hora como {time}.","step":"Las horas deben ser múltiplos de {step} minutos.","required":"{name} necesita un valor.","negative":"{name} no puede ser negativo.","maxSoc":"La batería no puede superar el 100 %.","unavailable":"No disponible","off":"Apagado","oneChange":"1 cambio","manyChanges":"{n} cambios","saving":"Guardando {current} de {total}","submitted":"Enviado — esperando confirmación de Deye Cloud","failed":"Error al guardar","partial":"({done} de {total} guardados)","pending":"Enviado — esperando lectura de Deye Cloud","confirmed":"Confirmado por Deye Cloud","notApplied":"No aplicado: Deye Cloud informa de otro horario","unverified":"Sin verificar: no se pudo leer el horario","device":"Inversor","editorTitle":"Título","editorHint":"Déjalo vacío para usar el primer inversor encontrado."},
-  fr: {"unavailableControls":"Les commandes horaires sont indisponibles. Activez le contrôle à distance dans DeyeCloud Pretty puis rechargez l’intégration.","waitingSchedule":"L’interrupteur TOU est détecté, mais les six plages ne sont pas encore disponibles. Consultez les journaux ou lancez Lire les réglages.","title":"Plages horaires","grid":"Réseau","gen":"Gén.","time":"Heure","power":"Puissance","batt":"Bat.","gridCharge":"Charge réseau","generatorCharge":"Charge générateur","slotStart":"Début de la plage {n}","slotEnd":"Fin de la plage {n}","slotPower":"Puissance de la plage {n}","slotSoc":"SOC batterie de la plage {n}","discard":"Annuler","save":"Enregistrer","order":"Les horaires doivent être dans l’ordre.","example":"Saisissez une heure comme {time}.","step":"Les horaires doivent respecter des pas de {step} minutes.","required":"{name} nécessite une valeur.","negative":"{name} ne peut pas être négatif.","maxSoc":"La batterie ne peut pas dépasser 100 %.","unavailable":"Indisponible","off":"Arrêt","oneChange":"1 modification","manyChanges":"{n} modifications","saving":"Enregistrement {current} sur {total}","submitted":"Envoyé — en attente de confirmation Deye Cloud","failed":"Échec de l’écriture","partial":"({done} sur {total} enregistrés)","pending":"Envoyé — en attente de lecture Deye Cloud","confirmed":"Confirmé par Deye Cloud","notApplied":"Non appliqué : Deye Cloud indique un horaire différent","unverified":"Non vérifié : lecture de l’horaire impossible","device":"Onduleur","editorTitle":"Titre","editorHint":"Laissez vide pour utiliser le premier onduleur détecté."},
-  de: {"unavailableControls":"Zeitsteuerung nicht verfügbar. Aktivieren Sie die Fernsteuerung unter DeyeCloud Pretty und laden Sie die Integration neu.","waitingSchedule":"TOU-Schalter gefunden, aber die sechs Zeitfenster sind noch nicht verfügbar. Prüfen Sie die Protokolle oder lesen Sie die Einstellungen aus.","title":"Zeitsteuerung","grid":"Netz","gen":"Gen.","time":"Zeit","power":"Leistung","batt":"Batt.","gridCharge":"Netzladung","generatorCharge":"Generatorladung","slotStart":"Beginn von Zeitfenster {n}","slotEnd":"Ende von Zeitfenster {n}","slotPower":"Leistung von Zeitfenster {n}","slotSoc":"Batterie-SOC von Zeitfenster {n}","discard":"Verwerfen","save":"Speichern","order":"Die Zeitfenster müssen chronologisch sortiert sein.","example":"Geben Sie eine Uhrzeit wie {time} ein.","step":"Uhrzeiten müssen in {step}-Minuten-Schritten liegen.","required":"{name} benötigt einen Wert.","negative":"{name} darf nicht negativ sein.","maxSoc":"Batterie darf 100 % nicht überschreiten.","unavailable":"Nicht verfügbar","off":"Aus","oneChange":"1 Änderung","manyChanges":"{n} Änderungen","saving":"Speichern {current} von {total}","submitted":"Gesendet — warte auf Deye-Cloud-Bestätigung","failed":"Schreiben fehlgeschlagen","partial":"({done} von {total} gespeichert)","pending":"Gesendet — warte auf Rückmeldung von Deye Cloud","confirmed":"Von Deye Cloud bestätigt","notApplied":"Nicht übernommen: Deye Cloud meldet einen anderen Zeitplan","unverified":"Nicht verifiziert: Zeitplan konnte nicht gelesen werden","device":"Wechselrichter","editorTitle":"Titel","editorHint":"Leer lassen, um den ersten gefundenen Wechselrichter zu verwenden."},
-  ru: {"unavailableControls":"Управление расписанием недоступно. Включите удалённое управление в настройках DeyeCloud Pretty и перезагрузите интеграцию.","waitingSchedule":"Переключатель расписания найден, но шесть периодов ещё не загружены. Проверьте журнал или выполните «Прочитать настройки».","title":"Расписание заряда","grid":"Сеть","gen":"Ген.","time":"Время","power":"Мощность","batt":"АКБ","gridCharge":"Заряд от сети","generatorCharge":"Заряд от генератора","slotStart":"Начало периода {n}","slotEnd":"Конец периода {n}","slotPower":"Мощность периода {n}","slotSoc":"Целевой заряд АКБ периода {n}","discard":"Отменить","save":"Сохранить","order":"Периоды должны идти по порядку.","example":"Введите время, например {time}.","step":"Время должно быть кратно {step} минутам.","required":"Для поля «{name}» требуется значение.","negative":"Поле «{name}» не может быть отрицательным.","maxSoc":"Заряд АКБ не может превышать 100 %.","unavailable":"Недоступно","off":"Выключено","oneChange":"1 изменение","manyChanges":"Изменений: {n}","saving":"Сохранение {current} из {total}","submitted":"Отправлено — ожидание ответа Deye Cloud","failed":"Ошибка записи","partial":"(сохранено {done} из {total})","pending":"Отправлено — ожидание чтения Deye Cloud","confirmed":"Подтверждено Deye Cloud","notApplied":"Не применено: Deye Cloud сообщает другое расписание","unverified":"Не проверено: не удалось прочитать расписание","device":"Инвертор","editorTitle":"Заголовок","editorHint":"Оставьте пустым, чтобы использовать первый найденный инвертор."},
-  vi: {"unavailableControls":"Điều khiển lịch sử dụng điện không khả dụng. Hãy bật điều khiển từ xa trong cấu hình DeyeCloud Pretty rồi tải lại tích hợp.","waitingSchedule":"Đã tìm thấy công tắc lịch nhưng chưa tải được sáu khung giờ. Kiểm tra nhật ký hoặc dùng chức năng Đọc cài đặt.","title":"Lịch sử dụng điện","grid":"Lưới","gen":"Máy phát","time":"Giờ","power":"Công suất","batt":"Pin","gridCharge":"Sạc từ lưới","generatorCharge":"Sạc từ máy phát","slotStart":"Bắt đầu khung {n}","slotEnd":"Kết thúc khung {n}","slotPower":"Công suất khung {n}","slotSoc":"SOC pin khung {n}","discard":"Bỏ thay đổi","save":"Lưu","order":"Các khung giờ phải theo thứ tự tăng dần.","example":"Nhập giờ như {time}.","step":"Giờ phải theo bước {step} phút.","required":"{name} cần có giá trị.","negative":"{name} không được âm.","maxSoc":"SOC pin không được vượt quá 100%.","unavailable":"Không khả dụng","off":"Tắt","oneChange":"1 thay đổi","manyChanges":"{n} thay đổi","saving":"Đang lưu {current}/{total}","submitted":"Đã gửi — chờ Deye Cloud xác nhận","failed":"Ghi thất bại","partial":"(đã lưu {done}/{total})","pending":"Đã gửi — chờ đọc lại từ Deye Cloud","confirmed":"Deye Cloud đã xác nhận","notApplied":"Chưa áp dụng: Deye Cloud trả về lịch khác","unverified":"Chưa xác minh: không đọc lại được lịch","device":"Bộ biến tần","editorTitle":"Tiêu đề","editorHint":"Để trống để dùng bộ biến tần đầu tiên được tìm thấy."},
+  en: {"layoutLabel":"Layout","layoutClassic":"Classic (original)","layoutModern":"Modern (mobile friendly)","period":"Period {n}","from":"From","to":"Until","active":"Active","unavailableControls":"Time Of Use controls are unavailable. Enable Remote Control under DeyeCloud Pretty Configure, then reload the integration.","waitingSchedule":"TOU switch detected, but its six-slot schedule is not available yet. Check the integration logs or run Read Settings.","title":"Time Of Use","grid":"Grid","gen":"Gen","time":"Time","power":"Power","batt":"Batt","gridCharge":"Grid charge","generatorCharge":"Generator charge","slotStart":"Slot {n} start","slotEnd":"Slot {n} end","slotPower":"Slot {n} power","slotSoc":"Slot {n} battery SOC","discard":"Discard","save":"Save","order":"Slot times must go in order.","example":"Enter times like {time}.","step":"Times must use {step}-minute steps.","required":"{name} requires a value.","negative":"{name} cannot be negative.","maxSoc":"Battery cannot exceed 100%.","unavailable":"Unavailable","off":"Off","oneChange":"1 change","manyChanges":"{n} changes","saving":"Saving {current} of {total}","submitted":"Submitted — awaiting Deye Cloud read-back","failed":"Write failed","partial":"({done} of {total} saved)","pending":"Submitted — awaiting Deye Cloud read-back","confirmed":"Confirmed by Deye Cloud","notApplied":"Not applied: Deye Cloud reports a different schedule","unverified":"Unverified: could not read back the schedule","device":"Inverter","editorTitle":"Title","editorHint":"Leave empty to use the first inverter found."},
+  pt: {"layoutLabel":"Apresentação","layoutClassic":"Clássico (original)","layoutModern":"Moderno (telemóvel)","period":"Período {n}","from":"Início","to":"Fim","active":"Ativo","unavailableControls":"Os controlos de horário estão indisponíveis. Ative o controlo remoto na configuração do DeyeCloud Pretty e recarregue a integração.","waitingSchedule":"Foi encontrado o interruptor de horário, mas os seis períodos ainda não estão disponíveis. Consulte os registos ou execute Ler definições.","title":"Horário de utilização","grid":"Rede","gen":"Ger.","time":"Hora","power":"Potência","batt":"Bat.","gridCharge":"Carga da rede","generatorCharge":"Carga do gerador","slotStart":"Início do período {n}","slotEnd":"Fim do período {n}","slotPower":"Potência do período {n}","slotSoc":"SOC da bateria no período {n}","discard":"Descartar","save":"Guardar","order":"Os horários dos períodos têm de estar ordenados.","example":"Introduza uma hora como {time}.","step":"As horas têm de ser múltiplos de {step} minutos.","required":"{name}: indique um valor.","negative":"{name}: o valor não pode ser negativo.","maxSoc":"A bateria não pode exceder 100%.","unavailable":"Indisponível","off":"Desligado","oneChange":"1 alteração","manyChanges":"{n} alterações","saving":"A guardar {current} de {total}","submitted":"Enviado — a aguardar confirmação do Deye Cloud","failed":"Falha na gravação","partial":"({done} de {total} guardados)","pending":"Enviado — a aguardar leitura no Deye Cloud","confirmed":"Confirmado pelo Deye Cloud","notApplied":"Não aplicado: o Deye Cloud apresenta um horário diferente","unverified":"Não verificado: não foi possível ler o horário","device":"Inversor","editorTitle":"Título","editorHint":"Deixe em branco para utilizar o primeiro inversor encontrado."},
+  es: {"layoutLabel":"Diseño","layoutClassic":"Clásico (original)","layoutModern":"Moderno (móvil)","period":"Periodo {n}","from":"Inicio","to":"Fin","active":"Activo","unavailableControls":"Los controles horarios no están disponibles. Activa el control remoto en DeyeCloud Pretty y recarga la integración.","waitingSchedule":"Se detectó el interruptor TOU, pero los seis periodos aún no están disponibles. Consulta los registros o usa Leer ajustes.","title":"Horario de uso","grid":"Red","gen":"Gen","time":"Hora","power":"Potencia","batt":"Bat.","gridCharge":"Carga de red","generatorCharge":"Carga del generador","slotStart":"Inicio del periodo {n}","slotEnd":"Fin del periodo {n}","slotPower":"Potencia del periodo {n}","slotSoc":"SOC de batería del periodo {n}","discard":"Descartar","save":"Guardar","order":"Los horarios de los periodos deben estar ordenados.","example":"Introduce una hora como {time}.","step":"Las horas deben ser múltiplos de {step} minutos.","required":"{name} necesita un valor.","negative":"{name} no puede ser negativo.","maxSoc":"La batería no puede superar el 100 %.","unavailable":"No disponible","off":"Apagado","oneChange":"1 cambio","manyChanges":"{n} cambios","saving":"Guardando {current} de {total}","submitted":"Enviado — esperando confirmación de Deye Cloud","failed":"Error al guardar","partial":"({done} de {total} guardados)","pending":"Enviado — esperando lectura de Deye Cloud","confirmed":"Confirmado por Deye Cloud","notApplied":"No aplicado: Deye Cloud informa de otro horario","unverified":"Sin verificar: no se pudo leer el horario","device":"Inversor","editorTitle":"Título","editorHint":"Déjalo vacío para usar el primer inversor encontrado."},
+  fr: {"layoutLabel":"Présentation","layoutClassic":"Classique (original)","layoutModern":"Moderne (mobile)","period":"Plage {n}","from":"Début","to":"Fin","active":"Actif","unavailableControls":"Les commandes horaires sont indisponibles. Activez le contrôle à distance dans DeyeCloud Pretty puis rechargez l’intégration.","waitingSchedule":"L’interrupteur TOU est détecté, mais les six plages ne sont pas encore disponibles. Consultez les journaux ou lancez Lire les réglages.","title":"Plages horaires","grid":"Réseau","gen":"Gén.","time":"Heure","power":"Puissance","batt":"Bat.","gridCharge":"Charge réseau","generatorCharge":"Charge générateur","slotStart":"Début de la plage {n}","slotEnd":"Fin de la plage {n}","slotPower":"Puissance de la plage {n}","slotSoc":"SOC batterie de la plage {n}","discard":"Annuler","save":"Enregistrer","order":"Les horaires doivent être dans l’ordre.","example":"Saisissez une heure comme {time}.","step":"Les horaires doivent respecter des pas de {step} minutes.","required":"{name} nécessite une valeur.","negative":"{name} ne peut pas être négatif.","maxSoc":"La batterie ne peut pas dépasser 100 %.","unavailable":"Indisponible","off":"Arrêt","oneChange":"1 modification","manyChanges":"{n} modifications","saving":"Enregistrement {current} sur {total}","submitted":"Envoyé — en attente de confirmation Deye Cloud","failed":"Échec de l’écriture","partial":"({done} sur {total} enregistrés)","pending":"Envoyé — en attente de lecture Deye Cloud","confirmed":"Confirmé par Deye Cloud","notApplied":"Non appliqué : Deye Cloud indique un horaire différent","unverified":"Non vérifié : lecture de l’horaire impossible","device":"Onduleur","editorTitle":"Titre","editorHint":"Laissez vide pour utiliser le premier onduleur détecté."},
+  de: {"layoutLabel":"Layout","layoutClassic":"Klassisch (Original)","layoutModern":"Modern (Mobilgerät)","period":"Zeitfenster {n}","from":"Beginn","to":"Ende","active":"Aktiv","unavailableControls":"Zeitsteuerung nicht verfügbar. Aktivieren Sie die Fernsteuerung unter DeyeCloud Pretty und laden Sie die Integration neu.","waitingSchedule":"TOU-Schalter gefunden, aber die sechs Zeitfenster sind noch nicht verfügbar. Prüfen Sie die Protokolle oder lesen Sie die Einstellungen aus.","title":"Zeitsteuerung","grid":"Netz","gen":"Gen.","time":"Zeit","power":"Leistung","batt":"Batt.","gridCharge":"Netzladung","generatorCharge":"Generatorladung","slotStart":"Beginn von Zeitfenster {n}","slotEnd":"Ende von Zeitfenster {n}","slotPower":"Leistung von Zeitfenster {n}","slotSoc":"Batterie-SOC von Zeitfenster {n}","discard":"Verwerfen","save":"Speichern","order":"Die Zeitfenster müssen chronologisch sortiert sein.","example":"Geben Sie eine Uhrzeit wie {time} ein.","step":"Uhrzeiten müssen in {step}-Minuten-Schritten liegen.","required":"{name} benötigt einen Wert.","negative":"{name} darf nicht negativ sein.","maxSoc":"Batterie darf 100 % nicht überschreiten.","unavailable":"Nicht verfügbar","off":"Aus","oneChange":"1 Änderung","manyChanges":"{n} Änderungen","saving":"Speichern {current} von {total}","submitted":"Gesendet — warte auf Deye-Cloud-Bestätigung","failed":"Schreiben fehlgeschlagen","partial":"({done} von {total} gespeichert)","pending":"Gesendet — warte auf Rückmeldung von Deye Cloud","confirmed":"Von Deye Cloud bestätigt","notApplied":"Nicht übernommen: Deye Cloud meldet einen anderen Zeitplan","unverified":"Nicht verifiziert: Zeitplan konnte nicht gelesen werden","device":"Wechselrichter","editorTitle":"Titel","editorHint":"Leer lassen, um den ersten gefundenen Wechselrichter zu verwenden."},
+  ru: {"layoutLabel":"Вид","layoutClassic":"Классический (исходный)","layoutModern":"Современный (мобильный)","period":"Период {n}","from":"Начало","to":"Конец","active":"Активно","unavailableControls":"Управление расписанием недоступно. Включите удалённое управление в настройках DeyeCloud Pretty и перезагрузите интеграцию.","waitingSchedule":"Переключатель расписания найден, но шесть периодов ещё не загружены. Проверьте журнал или выполните «Прочитать настройки».","title":"Расписание заряда","grid":"Сеть","gen":"Ген.","time":"Время","power":"Мощность","batt":"АКБ","gridCharge":"Заряд от сети","generatorCharge":"Заряд от генератора","slotStart":"Начало периода {n}","slotEnd":"Конец периода {n}","slotPower":"Мощность периода {n}","slotSoc":"Целевой заряд АКБ периода {n}","discard":"Отменить","save":"Сохранить","order":"Периоды должны идти по порядку.","example":"Введите время, например {time}.","step":"Время должно быть кратно {step} минутам.","required":"Для поля «{name}» требуется значение.","negative":"Поле «{name}» не может быть отрицательным.","maxSoc":"Заряд АКБ не может превышать 100 %.","unavailable":"Недоступно","off":"Выключено","oneChange":"1 изменение","manyChanges":"Изменений: {n}","saving":"Сохранение {current} из {total}","submitted":"Отправлено — ожидание ответа Deye Cloud","failed":"Ошибка записи","partial":"(сохранено {done} из {total})","pending":"Отправлено — ожидание чтения Deye Cloud","confirmed":"Подтверждено Deye Cloud","notApplied":"Не применено: Deye Cloud сообщает другое расписание","unverified":"Не проверено: не удалось прочитать расписание","device":"Инвертор","editorTitle":"Заголовок","editorHint":"Оставьте пустым, чтобы использовать первый найденный инвертор."},
+  vi: {"layoutLabel":"Bố cục","layoutClassic":"Cổ điển (gốc)","layoutModern":"Hiện đại (di động)","period":"Khung {n}","from":"Bắt đầu","to":"Kết thúc","active":"Đang hoạt động","unavailableControls":"Điều khiển lịch sử dụng điện không khả dụng. Hãy bật điều khiển từ xa trong cấu hình DeyeCloud Pretty rồi tải lại tích hợp.","waitingSchedule":"Đã tìm thấy công tắc lịch nhưng chưa tải được sáu khung giờ. Kiểm tra nhật ký hoặc dùng chức năng Đọc cài đặt.","title":"Lịch sử dụng điện","grid":"Lưới","gen":"Máy phát","time":"Giờ","power":"Công suất","batt":"Pin","gridCharge":"Sạc từ lưới","generatorCharge":"Sạc từ máy phát","slotStart":"Bắt đầu khung {n}","slotEnd":"Kết thúc khung {n}","slotPower":"Công suất khung {n}","slotSoc":"SOC pin khung {n}","discard":"Bỏ thay đổi","save":"Lưu","order":"Các khung giờ phải theo thứ tự tăng dần.","example":"Nhập giờ như {time}.","step":"Giờ phải theo bước {step} phút.","required":"{name} cần có giá trị.","negative":"{name} không được âm.","maxSoc":"SOC pin không được vượt quá 100%.","unavailable":"Không khả dụng","off":"Tắt","oneChange":"1 thay đổi","manyChanges":"{n} thay đổi","saving":"Đang lưu {current}/{total}","submitted":"Đã gửi — chờ Deye Cloud xác nhận","failed":"Ghi thất bại","partial":"(đã lưu {done}/{total})","pending":"Đã gửi — chờ đọc lại từ Deye Cloud","confirmed":"Deye Cloud đã xác nhận","notApplied":"Chưa áp dụng: Deye Cloud trả về lịch khác","unverified":"Chưa xác minh: không đọc lại được lịch","device":"Bộ biến tần","editorTitle":"Tiêu đề","editorHint":"Để trống để dùng bộ biến tần đầu tiên được tìm thấy."},
 };
 const touT = (hass, key, values = {}) => {
   const configured = Object.values(hass?.states || {}).find(
@@ -28,6 +28,55 @@ const STYLE = `
     display: block;
   }
   ha-card { padding: 16px; container-type: inline-size; }
+  .slot-head, .field-caption, .toggle-text { display: none; }
+  .field-wrap, .toggle-wrap { display: contents; }
+  ha-card.modern { padding: 16px; }
+  .modern .body { display: grid; gap: 10px; }
+  .modern .thead { display: none; }
+  .modern .row:not(.thead) {
+    display: grid; margin: 0; padding: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px; align-items: stretch;
+    border: 1px solid var(--tou-border); border-radius: 12px;
+    background: color-mix(in srgb, var(--primary-text-color) 2%, var(--card-background-color, transparent));
+  }
+  .modern .row.active:not(.thead) {
+    border-color: var(--tou-accent);
+    background: color-mix(in srgb, var(--tou-accent) 8%, var(--card-background-color, transparent));
+  }
+  .modern .slot-head {
+    display: flex; grid-column: 1 / -1; align-items: center;
+    justify-content: space-between; gap: 8px; padding-bottom: 4px;
+    font-weight: 650; color: var(--primary-text-color);
+  }
+  .modern .slot-head .active-marker {
+    font-size: 11px; font-weight: 650; color: var(--tou-accent);
+  }
+  .modern .field-wrap {
+    display: flex; flex-direction: column; min-width: 0; gap: 4px;
+  }
+  .modern .field-caption {
+    display: block; font-size: 11px; color: var(--secondary-text-color);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .modern input.cell {
+    height: 42px; border-radius: 8px; font-size: 15px; padding: 0 8px;
+  }
+  .modern .toggle-wrap {
+    display: flex; align-items: center; gap: 10px; min-width: 0;
+    padding: 8px; border: 1px solid var(--tou-border); border-radius: 9px;
+    cursor: pointer; font-size: 12px; color: var(--secondary-text-color);
+  }
+  .modern .toggle-wrap input[type="checkbox"] { margin: 0; flex: 0 0 20px; }
+  .modern .toggle-text { display: block; min-width: 0; }
+  .modern .foot { flex-wrap: wrap; }
+  .modern .status { flex-basis: 100%; line-height: 1.4; }
+  .modern .foot button { flex: 1 1 0; }
+  @container (max-width: 380px) {
+    .modern .row:not(.thead) { gap: 8px; padding: 10px; }
+    .modern .toggle-wrap { gap: 6px; padding: 6px; }
+    .modern input.cell { height: 40px; }
+  }
   .head {
     display: flex; align-items: center; gap: 10px;
     margin-bottom: 14px; cursor: pointer; user-select: none;
@@ -225,8 +274,15 @@ export function defineTouCard(adapter) {
         schema: [
           { name: "device", selector: { device: { integration: adapter.domain } } },
           { name: "title", selector: { text: {} } },
+          { name: "layout", selector: { select: { mode: "dropdown", options: [
+            { value: "classic", label: touT(null, "layoutClassic") },
+            { value: "modern", label: touT(null, "layoutModern") },
+          ] } } },
         ],
-        computeLabel: (field) => ({ device: touT(null, "device"), title: touT(null, "editorTitle") })[field.name],
+        computeLabel: (field) => ({
+          device: touT(null, "device"), title: touT(null, "editorTitle"),
+          layout: touT(null, "layoutLabel"),
+        })[field.name],
         computeHelper: (field) =>
           field.name === "device" ? touT(null, "editorHint") : undefined,
       };
@@ -239,7 +295,10 @@ export function defineTouCard(adapter) {
           throw new Error(`"${key}" has to be text`);
         }
       }
-      this._config = { ...config };
+      if (config.layout !== undefined && !["classic", "modern"].includes(config.layout)) {
+        throw new Error('layout must be "classic" or "modern"');
+      }
+      this._config = { layout: "classic", ...config };
       this._entityId = undefined;
       this._draft.clear();
       this._pending.clear();
@@ -300,7 +359,7 @@ export function defineTouCard(adapter) {
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: "open" });
-      const card = h("ha-card");
+      const card = h("ha-card", { class: this._config.layout === "modern" ? "modern" : "classic" });
       root.replaceChildren(h("style", { text: STYLE }), card);
       this._els = new Map();
       this._rows = [];
@@ -335,13 +394,22 @@ export function defineTouCard(adapter) {
           h("div", { class: "th" }, this._t("batt") + " ", unit("%"))));
       for (let i = 0; i < SLOTS; i++) {
         const n = i + 1;
+        const fieldWrap = (label, input) => h("label", { class: "field-wrap" },
+          h("span", { class: "field-caption", text: label }), input);
+        const toggleWrap = (label, input) => h("label", { class: "toggle-wrap" },
+          input, h("span", { class: "toggle-text", text: label }));
         const row = h("div", { class: "row" },
-          checkbox(`grid_charge:${i}`, this._t("slotStart", {n}) + " · " + this._t("gridCharge")),
-          checkbox(`gen:${i}`, this._t("slotStart", {n}) + " · " + this._t("generatorCharge")),
-          cell("time", `time:${i}`, this._t("slotStart", {n})),
-          cell("time", `time:${n % SLOTS}`, this._t("slotEnd", {n})),
-          cell("number", `power:${i}`, this._t("slotPower", {n})),
-          cell("number", `batt:${i}`, this._t("slotSoc", {n})));
+          h("div", { class: "slot-head" },
+            h("span", { text: this._t("period", {n}) }),
+            h("span", { class: "active-marker" })),
+          toggleWrap(this._t("gridCharge"),
+            checkbox(`grid_charge:${i}`, this._t("slotStart", {n}) + " · " + this._t("gridCharge"))),
+          toggleWrap(this._t("generatorCharge"),
+            checkbox(`gen:${i}`, this._t("slotStart", {n}) + " · " + this._t("generatorCharge"))),
+          fieldWrap(this._t("from"), cell("time", `time:${i}`, this._t("slotStart", {n}))),
+          fieldWrap(this._t("to"), cell("time", `time:${n % SLOTS}`, this._t("slotEnd", {n}))),
+          fieldWrap(this._t("power") + " (W)", cell("number", `power:${i}`, this._t("slotPower", {n}))),
+          fieldWrap(this._t("batt") + " (%)", cell("number", `batt:${i}`, this._t("slotSoc", {n}))));
         this._body.append(row);
         this._rows.push(row);
       }
@@ -490,7 +558,11 @@ export function defineTouCard(adapter) {
       this._stateEl.textContent = unavailable ? this._t("unavailable") : touOn === false ? this._t("off") : "";
 
       const active = touOn === false ? -1 : this._activeSlot();
-      this._rows.forEach((row, i) => row.classList.toggle("active", i === active));
+      this._rows.forEach((row, i) => {
+        row.classList.toggle("active", i === active);
+        const marker = row.querySelector(".active-marker");
+        if (marker) marker.textContent = i === active ? this._t("active") : "";
+      });
 
       const changes = this._draft.size;
       let status = this._status;
