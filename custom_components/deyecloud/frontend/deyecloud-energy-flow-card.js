@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.8.10";
+const CARD_VERSION = "2.8.11";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
@@ -2167,7 +2167,25 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .grid-slot { grid-column: 3; grid-row: 2; justify-content: flex-end; }
         .home-slot { grid-column: 2; grid-row: 3; }
         .comparison-slot { grid-column: 3; grid-row: 3; justify-content: flex-end; }
-        .comparison-node { color: #a78bfa; }
+        .comparison-slot { justify-content: flex-start; }
+        .flow-node.comparison-node {
+          color: var(--deye-load);
+          width: min(100%, 170px);
+          min-height: 0;
+          padding: 8px 10px;
+          gap: 5px;
+          border-radius: 12px;
+          border-color: color-mix(in srgb, var(--deye-load) 24%, var(--deye-border));
+          background: color-mix(in srgb, var(--deye-card) 97%, var(--deye-load) 3%);
+          box-shadow: none;
+        }
+        .flow-node.comparison-node .node-icon { width: 18px; height: 18px; flex: 0 0 18px; opacity: .75; }
+        .flow-node.comparison-node .node-title { font-size: 10px; }
+        .flow-node.comparison-node .node-copy strong { font-size: calc(13px * var(--deye-font-scale)); }
+        @container (max-width: 560px) {
+          .flow-node.comparison-node { width: 88%; padding: 7px 4px; gap: 3px; }
+        }
+        .minimal-mode .flow-node.comparison-node { flex: 0 1 auto; }
         .comparison-node .node-copy { min-width: 0; }
         .comparison-node .node-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .comparison-node .node-status { display: none; }
