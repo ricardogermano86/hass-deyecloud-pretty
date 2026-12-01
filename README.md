@@ -392,7 +392,7 @@ not as an automatic replacement for the inverter's Home Load measurement.
 
 ### Battery runtime in the flow diagram
 
-Enable **Show battery autonomy** in the card editor and set the battery capacity (kWh) and minimum SOC (%; default 20). The Battery node displays an approximate duration and target SOC while charging or discharging, based on the latest battery power and SOC. The estimate is hidden while idle or when required data is invalid. It assumes constant battery power and does not change inverter settings.
+Enable **Show battery autonomy** in the card editor and set the battery capacity (kWh) and minimum SOC (%; default 20). A compact extension below the Battery node displays an approximate duration and target SOC while charging or discharging, based on the latest battery power and SOC. The estimate is hidden while idle or when required data is invalid. It assumes constant battery power and does not change inverter settings.
 
 ```yaml
 show_battery_autonomy: true
