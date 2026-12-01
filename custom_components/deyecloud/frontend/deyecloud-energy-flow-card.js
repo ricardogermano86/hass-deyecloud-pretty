@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.8.12";
+const CARD_VERSION = "2.8.13";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
@@ -1314,14 +1314,13 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
     const gridLimit = Number(this._config.grid_limit_kw);
     const gridPercent = gridLimit > 0 ? values.gridImport / (gridLimit * 10) : 0;
     const animationClass = this._config.animation === false ? "no-animation" : "";
-    const node = ({ className, title, status, value, icon, entityId, badge, estimate }) => `
+    const node = ({ className, title, status, value, icon, entityId, badge }) => `
       <button class="flow-node ${className}" data-entity="${escapeHtml(entityId || "")}" ${entityId ? "" : "disabled"}>
         <span class="node-icon">${icon}</span>
         <span class="node-copy">
           <span class="node-title">${escapeHtml(title)}</span>
           <strong>${escapeHtml(value)}</strong>
           <span class="node-status">${escapeHtml(status)}</span>
-          ${estimate ? `<span class="node-estimate" title="${escapeHtml(estimate)}">${escapeHtml(estimate)}</span>` : ""}
         </span>
         ${badge ? `<span class="node-badge">${escapeHtml(badge)}</span>` : ""}
       </button>`;
@@ -1396,8 +1395,8 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
                 icon: iconBattery(values.soc),
                 entityId: entities.soc?.entityId || entities.battery?.entityId,
                 badge: formatPercent(values.soc, locale),
-                estimate,
               })}
+              ${estimate ? `<div class="battery-estimate" title="${escapeHtml(estimate)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${escapeHtml(estimate)}</span></div>` : ""}
             </div>
             <div class="node-slot inverter-slot">
               ${node({
@@ -1430,14 +1429,10 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
               })}
             </div>
             ${secondaryLoadEntityId ? `<div class="node-slot comparison-slot">
-              ${node({
-                className: "comparison-node active",
-                title: secondaryLoadName,
-                status: "",
-                value: formatPower(secondaryLoadPower, locale),
-                icon: iconHome(),
-                entityId: secondaryLoadEntityId,
-              })}
+              <button type="button" class="power-extension" data-entity="${escapeHtml(secondaryLoadEntityId)}" title="${escapeHtml(secondaryLoadName)}">
+                <span class="power-extension-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7z" stroke-linejoin="round"/></svg><span>${escapeHtml(secondaryLoadName)}</span></span>
+                <strong>${escapeHtml(formatPower(secondaryLoadPower, locale))}</strong>
+              </button>
             </div>` : ""}
           </div>
         </section>
@@ -2177,32 +2172,24 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .inverter-slot { grid-column: 2; grid-row: 2; }
         .grid-slot { grid-column: 3; grid-row: 2; justify-content: flex-end; }
         .home-slot { grid-column: 2; grid-row: 3; }
-        .comparison-slot { grid-column: 3; grid-row: 3; justify-content: flex-end; }
-        .comparison-slot { justify-content: flex-start; }
-        .flow-node.comparison-node {
-          color: var(--deye-load);
-          width: min(100%, 170px);
-          min-height: 0;
-          padding: 8px 10px;
-          gap: 5px;
-          border-radius: 12px;
-          border-color: color-mix(in srgb, var(--deye-load) 24%, var(--deye-border));
-          background: color-mix(in srgb, var(--deye-card) 97%, var(--deye-load) 3%);
-          box-shadow: none;
+        .comparison-slot { grid-column: 3; grid-row: 3; justify-content: flex-start; }
+        .power-extension {
+          position: relative; z-index: 4; width: min(100%, 150px); min-width: 0;
+          display: flex; flex-direction: column; align-items: center; gap: 3px;
+          padding: 6px 5px; border-radius: 9px;
+          border: 1px solid color-mix(in srgb, var(--deye-load) 40%, var(--deye-border));
+          background: color-mix(in srgb, var(--deye-card) 94%, var(--deye-load) 6%);
+          color: var(--deye-load); font: inherit; cursor: pointer;
         }
-        .flow-node.comparison-node .node-icon { width: 18px; height: 18px; flex: 0 0 18px; opacity: .75; }
-        .flow-node.comparison-node .node-title { font-size: 10px; }
-        .flow-node.comparison-node .node-copy strong { font-size: calc(13px * var(--deye-font-scale)); }
-        @container (max-width: 560px) {
-          .flow-node.comparison-node { width: 88%; padding: 7px 4px; gap: 3px; }
-        }
-        .minimal-mode .flow-node.comparison-node { flex: 0 1 auto; }
-        .comparison-node .node-copy { min-width: 0; }
-        .comparison-node .node-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .comparison-node .node-status { display: none; }
-        .minimal-mode .comparison-slot { flex: 1 1 85px; }
-        .minimal-mode .comparison-node { min-width: 0; }
-
+        .power-extension::before { content: ""; position: absolute; top: 50%; right: 100%; width: 8px; border-top: 1px solid currentColor; opacity: .5; }
+        .power-extension-label { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 10px; line-height: 1.2; max-width: 100%; min-width: 0; }
+        .power-extension-label svg { width: 13px; height: 13px; flex: 0 0 13px; }
+        .power-extension-label span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .power-extension strong { font-size: calc(13px * var(--deye-font-scale)); color: var(--deye-text); white-space: nowrap; }
+        .power-extension:hover { border-color: var(--deye-load); }
+        .power-extension:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+        .minimal-mode .comparison-slot { flex: 0 1 100px; }
+        .minimal-mode .power-extension::before { display: none; }
 
         .flow-node {
           position: relative;
@@ -2246,7 +2233,28 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .node-title { color: var(--deye-muted); font-size: clamp(10px, 1.2cqw, 12px); line-height: 1.15; }
         .node-copy strong { color: var(--deye-text); font-size: calc(clamp(16px, 1.9cqw, 26px) * var(--deye-font-scale)); line-height: 1.25; white-space: nowrap; }
         .node-status { color: currentColor; font-size: clamp(10px, 1.1cqw, 12px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .node-estimate { color: var(--deye-muted); font-size: 10px; line-height: 1.25; margin-top: 3px; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+        .battery-slot { position: relative; }
+        .battery-estimate {
+          position: absolute; top: calc(100% + 6px); left: 0;
+          width: min(100%, 240px); box-sizing: border-box;
+          display: flex; align-items: center; justify-content: center; gap: 4px;
+          padding: 5px 3px; border-radius: 9px;
+          border: 1px solid color-mix(in srgb, var(--deye-battery) 40%, var(--deye-border));
+          background: color-mix(in srgb, var(--deye-card) 94%, var(--deye-battery) 6%);
+          color: var(--deye-battery); font-size: 10px; line-height: 1.2;
+          text-align: center; z-index: 4;
+        }
+        .battery-estimate::before { content: ""; position: absolute; top: -7px; left: 50%; height: 6px; border-left: 1px solid currentColor; opacity: .5; }
+        .battery-estimate svg { width: 13px; height: 13px; flex: 0 0 13px; }
+        .battery-estimate span { min-width: 0; overflow-wrap: anywhere; }
+        .energy-card:not(.minimal-mode) .flow-node:not(.comparison-node) { min-height: 108px; }
+        .energy-card:not(.minimal-mode) .diagram-stage { min-height: 420px; }
+        .minimal-mode .battery-slot { flex-direction: column; align-items: stretch; }
+        .minimal-mode .battery-estimate { position: relative; top: auto; margin-top: 6px; width: 100%; }
+        @container (max-width: 560px) {
+          .energy-card:not(.minimal-mode) .diagram-stage { min-height: 390px; }
+          .energy-card:not(.minimal-mode) .flow-node:not(.comparison-node) { min-height: 108px; }
+        }
         .node-badge {
           position: absolute;
           right: 7px;
