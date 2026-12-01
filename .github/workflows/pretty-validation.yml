@@ -60,6 +60,7 @@ jobs:
               width, height = struct.unpack('>II', blob[16:24])
               assert width >= minimum and height >= minimum, (path, width, height)
           PY
+      - run: node --test tests/test_secondary_load.mjs
       - run: python -m compileall -q custom_components/deyecloud
       - run: python -m unittest discover -s tests -p 'test_*.py'
       - run: |
