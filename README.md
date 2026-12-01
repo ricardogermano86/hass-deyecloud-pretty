@@ -340,3 +340,27 @@ They depict the DeyeCloud Pretty solar/cloud/inverter logo. Home Assistant
 source icons from a separate catalog/CDN**; updating local assets does not
 guarantee an immediate HACS listing refresh. After installing, restart Home
 Assistant and refresh the browser cache to reload local branding.
+
+## v2.8.8 — Choose Classic or Modern Time of Use design
+
+Edit the **DeyeCloud Pretty Time Of Use** dashboard card and set its
+**Layout** field to one of:
+
+- **Classic (original):** Preserves the existing six-row spreadsheet-style
+  layout, including the familiar Grid / Gen / Time / Power / Batt columns.
+  This remains the **default** for all existing dashboards.
+- **Modern (mobile friendly):** Uses six readable period panels with labelled
+  Start / End, Power and Battery SOC fields, larger touch targets, and visible
+  Grid charging / Generator charging checkboxes. The current time period is
+  highlighted. The Save and Discard actions wrap comfortably on narrow screens.
+
+If editing the YAML card configuration directly, use:
+
+```yaml
+type: custom:deyecloud-tou-card
+layout: modern # or classic (default)
+```
+
+The layout is presentation-only: the card continues to submit only changed
+fields, and the same TOU read-back verification and inverter protections apply.
+Changing layout **does not** write any settings to your inverter.
