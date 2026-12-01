@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.8.11";
+const CARD_VERSION = "2.8.12";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
@@ -1300,17 +1300,28 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
     const usable = values.soc !== null && capacity > 0 ? capacity * Math.max(0, values.soc - reserve) / 100 : null;
     const hours = usable !== null && batteryDischargeActive ? usable * 1000 / values.batteryDischarge : null;
     const chargeHours = usable !== null && batteryChargeActive ? capacity * Math.max(0, 100 - values.soc) * 10 / values.batteryCharge : null;
-    const duration = h => h === null ? "—" : Math.floor(h) + "h " + Math.floor(h % 1 * 60) + "m";
+    const duration = h => {
+      const minutes = Math.floor(h * 60);
+      return Math.floor(minutes / 60) + "h " + String(minutes % 60).padStart(2, "0") + "m";
+    };
+    const estimateHours = batteryChargeActive && !batteryDischargeActive ? chargeHours : batteryDischargeActive && !batteryChargeActive ? hours : null;
+    const estimate = this._config.show_battery_autonomy === true &&
+      Number.isFinite(capacity) && capacity > 0 && Number.isFinite(reserve) &&
+      Number.isFinite(values.soc) && values.soc >= 0 && values.soc <= 100 &&
+      Number.isFinite(estimateHours) && estimateHours >= 0
+      ? "~" + duration(estimateHours) + " → " + (batteryChargeActive ? 100 : reserve) + "%"
+      : "";
     const gridLimit = Number(this._config.grid_limit_kw);
     const gridPercent = gridLimit > 0 ? values.gridImport / (gridLimit * 10) : 0;
     const animationClass = this._config.animation === false ? "no-animation" : "";
-    const node = ({ className, title, status, value, icon, entityId, badge }) => `
+    const node = ({ className, title, status, value, icon, entityId, badge, estimate }) => `
       <button class="flow-node ${className}" data-entity="${escapeHtml(entityId || "")}" ${entityId ? "" : "disabled"}>
         <span class="node-icon">${icon}</span>
         <span class="node-copy">
           <span class="node-title">${escapeHtml(title)}</span>
           <strong>${escapeHtml(value)}</strong>
           <span class="node-status">${escapeHtml(status)}</span>
+          ${estimate ? `<span class="node-estimate" title="${escapeHtml(estimate)}">${escapeHtml(estimate)}</span>` : ""}
         </span>
         ${badge ? `<span class="node-badge">${escapeHtml(badge)}</span>` : ""}
       </button>`;
@@ -1385,6 +1396,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
                 icon: iconBattery(values.soc),
                 entityId: entities.soc?.entityId || entities.battery?.entityId,
                 badge: formatPercent(values.soc, locale),
+                estimate,
               })}
             </div>
             <div class="node-slot inverter-slot">
@@ -1430,7 +1442,6 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
           </div>
         </section>
 
-        ${this._config.show_battery_autonomy === true && capacity > 0 ? `<section class="extra-metrics"><b>Battery estimate</b><span>Usable: ${escapeHtml(formatEnergy(usable, locale))}</span><span>${batteryChargeActive ? "Until full: " + duration(chargeHours) : "Until reserve: " + duration(hours)}</span></section>` : ""}
         ${gridLimit > 0 ? `<section class="extra-metrics"><b>Grid import limit</b><span>${escapeHtml(formatPower(values.gridImport, locale))} / ${escapeHtml(formatPower(gridLimit * 1000, locale))}</span><span class="${gridPercent >= 100 ? "limit-warning" : ""}">${Math.round(gridPercent)}%</span></section>` : ""}
         ${this._config.show_efficiency === false ? "" : `
           <section class="performance-section">
@@ -2235,6 +2246,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .node-title { color: var(--deye-muted); font-size: clamp(10px, 1.2cqw, 12px); line-height: 1.15; }
         .node-copy strong { color: var(--deye-text); font-size: calc(clamp(16px, 1.9cqw, 26px) * var(--deye-font-scale)); line-height: 1.25; white-space: nowrap; }
         .node-status { color: currentColor; font-size: clamp(10px, 1.1cqw, 12px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .node-estimate { color: var(--deye-muted); font-size: 10px; line-height: 1.25; margin-top: 3px; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
         .node-badge {
           position: absolute;
           right: 7px;

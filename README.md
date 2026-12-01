@@ -389,3 +389,13 @@ Deye Cloud's polling interval. Sensors without a valid W/kW state show a dash.
 **Important:** A Shelly EM installed on the mains/grid input can measure **net
 grid flow**, not necessarily total home demand. Use its value for comparison,
 not as an automatic replacement for the inverter's Home Load measurement.
+
+### Battery runtime in the flow diagram
+
+Enable **Show battery autonomy** in the card editor and set the battery capacity (kWh) and minimum SOC (%; default 20). The Battery node displays an approximate duration and target SOC while charging or discharging, based on the latest battery power and SOC. The estimate is hidden while idle or when required data is invalid. It assumes constant battery power and does not change inverter settings.
+
+```yaml
+show_battery_autonomy: true
+battery_capacity_kwh: 16
+minimum_soc: 20
+```
