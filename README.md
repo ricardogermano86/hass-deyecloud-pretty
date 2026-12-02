@@ -412,3 +412,10 @@ hidden because tiny standby loads produce misleadingly long estimates. The
 battery's actual measured power and SOC remain visible. Charging estimates are
 unaffected. This presentation-only change does not alter battery limits or
 inverter settings.
+
+
+## v2.8.15 — Right-aligned current power and low-power runtime guard
+
+The optional Shelly/HA current-power pill is positioned **to the right of Home Load** in the third diagram column, in a compact one-line format. It no longer extends below the flow diagram and therefore avoids being clipped by the daily-energy section.
+
+Battery runtime estimates are now hidden when **charging or discharging below 100 W**. This prevents implausible multi-day predictions based on tiny trickle power. Battery measurements and SOC remain visible; only the estimate badge is suppressed. No inverter controls or readings are changed.
