@@ -399,3 +399,16 @@ show_battery_autonomy: true
 battery_capacity_kwh: 16
 minimum_soc: 20
 ```
+
+
+## v2.8.14 — Inline current power and low-discharge estimate guard
+
+The optional secondary home-power measurement (for example Shelly EM) now appears
+as a **single-line pill directly below Home Load**, consistent with the battery
+runtime pill. This keeps the core flow nodes aligned, including on mobile.
+
+When **battery discharge is below 100 W**, the estimated time-to-reserve is
+hidden because tiny standby loads produce misleadingly long estimates. The
+battery's actual measured power and SOC remain visible. Charging estimates are
+unaffected. This presentation-only change does not alter battery limits or
+inverter settings.
