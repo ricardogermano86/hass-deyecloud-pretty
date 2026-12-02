@@ -1304,13 +1304,15 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
       const minutes = Math.floor(h * 60);
       return Math.floor(minutes / 60) + "h " + String(minutes % 60).padStart(2, "0") + "m";
     };
-    // A trickle discharge yields misleading estimates (e.g. hundreds of hours).
-    // Suppress only the runtime badge below 100 W; keep SOC and measured
-    // battery power visible. Charging estimates are unchanged.
-    const MIN_RUNTIME_DISCHARGE_W = 100;
+    // At tiny charge/discharge rates the remaining-time estimate becomes
+    // misleading (hundreds of hours). Hide the badge below 100 W in BOTH
+    // directions; always keep actual power, direction and SOC visible.
+    const MIN_RUNTIME_POWER_W = 100;
+    const runtimeChargeActive = batteryChargeActive &&
+      values.batteryCharge >= MIN_RUNTIME_POWER_W;
     const runtimeDischargeActive = batteryDischargeActive &&
-      values.batteryDischarge >= MIN_RUNTIME_DISCHARGE_W;
-    const estimateHours = batteryChargeActive && !batteryDischargeActive
+      values.batteryDischarge >= MIN_RUNTIME_POWER_W;
+    const estimateHours = runtimeChargeActive && !batteryDischargeActive
       ? chargeHours
       : runtimeDischargeActive && !batteryChargeActive ? hours : null;
     const estimate = this._config.show_battery_autonomy === true &&
@@ -1435,12 +1437,14 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
                 icon: iconHome(),
                 entityId: entities.load?.entityId,
               })}
-              ${secondaryLoadEntityId ? `<button type="button" class="home-power-estimate" data-entity="${escapeHtml(secondaryLoadEntityId)}" title="${escapeHtml(secondaryLoadName)}">
+            </div>
+            ${secondaryLoadEntityId ? `<div class="node-slot comparison-slot">
+              <button type="button" class="home-power-estimate" data-entity="${escapeHtml(secondaryLoadEntityId)}" title="${escapeHtml(secondaryLoadName)}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7z" stroke-linejoin="round"/></svg>
                 <span class="home-power-label">${escapeHtml(secondaryLoadName)}</span>
                 <strong>${escapeHtml(formatPower(secondaryLoadPower, locale))}</strong>
-              </button>` : ""}
-            </div>
+              </button>
+            </div>` : ""}
           </div>
         </section>
 
@@ -2181,11 +2185,10 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .home-slot { grid-column: 2; grid-row: 3; }
         /* Optional Shelly/HA measurement: small attached one-line extension,
            mirroring the independent Battery runtime pill. */
-        .home-slot { position: relative; }
+        .comparison-slot { grid-column: 3; grid-row: 3; justify-content: flex-start; }
         .home-power-estimate {
-          position: absolute; top: calc(100% + 6px); left: 50%;
-          transform: translateX(-50%);
-          width: min(100%, 240px); min-width: 0; box-sizing: border-box;
+          position: relative;
+          width: 100%; max-width: 190px; min-width: 0; box-sizing: border-box;
           display: flex; align-items: center; justify-content: center; gap: 5px;
           padding: 5px 7px; border-radius: 9px;
           border: 1px solid color-mix(in srgb, var(--deye-load) 40%, var(--deye-border));
@@ -2195,19 +2198,16 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
           cursor: pointer;
         }
         .home-power-estimate::before {
-          content: ""; position: absolute; bottom: 100%; left: 50%;
-          height: 6px; border-left: 1px solid currentColor; opacity: .5;
+          content: ""; position: absolute; top: 50%; right: 100%;
+          width: 8px; border-top: 1px solid currentColor; opacity: .5;
         }
         .home-power-estimate svg { width: 13px; height: 13px; flex: 0 0 13px; }
         .home-power-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
         .home-power-estimate strong { flex: 0 0 auto; font-size: 11px; color: var(--deye-text); }
         .home-power-estimate:hover { border-color: var(--deye-load); }
         .home-power-estimate:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-        .minimal-mode .home-slot { flex-direction: column; align-items: stretch; }
-        .minimal-mode .home-power-estimate {
-          position: relative; top: auto; left: auto; transform: none;
-          margin-top: 6px; width: 100%;
-        }
+        .minimal-mode .comparison-slot { flex: 0 1 155px; }
+        .minimal-mode .home-power-estimate { width: 100%; max-width: none; }
         .minimal-mode .home-power-estimate::before { display: none; }
 
         .flow-node {
@@ -2270,8 +2270,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .energy-card:not(.minimal-mode) .diagram-stage { min-height: 420px; }
         .minimal-mode .battery-slot { flex-direction: column; align-items: stretch; }
         .minimal-mode .battery-estimate { position: relative; top: auto; margin-top: 6px; width: 100%; }
-        .diagram-stage:has(.home-power-estimate) { padding-bottom: 12px; box-sizing: border-box; }
-        .minimal-mode .diagram-stage:has(.home-power-estimate) { padding-bottom: 0; }
+
         @container (max-width: 560px) {
           .energy-card:not(.minimal-mode) .diagram-stage { min-height: 390px; }
           .energy-card:not(.minimal-mode) .flow-node:not(.comparison-node) { min-height: 108px; }
