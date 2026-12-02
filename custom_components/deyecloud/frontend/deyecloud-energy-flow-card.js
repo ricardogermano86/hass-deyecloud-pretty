@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.8.13";
+const CARD_VERSION = "2.8.14";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
