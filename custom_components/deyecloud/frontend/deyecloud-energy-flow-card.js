@@ -1304,7 +1304,15 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
       const minutes = Math.floor(h * 60);
       return Math.floor(minutes / 60) + "h " + String(minutes % 60).padStart(2, "0") + "m";
     };
-    const estimateHours = batteryChargeActive && !batteryDischargeActive ? chargeHours : batteryDischargeActive && !batteryChargeActive ? hours : null;
+    // A trickle discharge yields misleading estimates (e.g. hundreds of hours).
+    // Suppress only the runtime badge below 100 W; keep SOC and measured
+    // battery power visible. Charging estimates are unchanged.
+    const MIN_RUNTIME_DISCHARGE_W = 100;
+    const runtimeDischargeActive = batteryDischargeActive &&
+      values.batteryDischarge >= MIN_RUNTIME_DISCHARGE_W;
+    const estimateHours = batteryChargeActive && !batteryDischargeActive
+      ? chargeHours
+      : runtimeDischargeActive && !batteryChargeActive ? hours : null;
     const estimate = this._config.show_battery_autonomy === true &&
       Number.isFinite(capacity) && capacity > 0 && Number.isFinite(reserve) &&
       Number.isFinite(values.soc) && values.soc >= 0 && values.soc <= 100 &&
